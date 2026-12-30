@@ -157,6 +157,37 @@
   th{background:var(--panel2)}
   .lessonBody td,.lessonBody th{overflow-wrap:anywhere}
 
+  /* 单步演示（模拟断点） */
+  .stepDemo{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--panel2)}
+  .stepDemo h3{margin:0 0 4px;font-size:16px}
+  .stepDemo .stepNote{font-size:14.5px;color:var(--muted);margin:0 0 10px;line-height:1.65}
+  .stepGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+  .stepCode{background:var(--code-bg);border-radius:11px;padding:10px 0;overflow:hidden}
+  .stepLine{
+    display:flex;gap:8px;padding:2px 10px 2px 8px;white-space:pre-wrap;overflow-wrap:anywhere;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.75;color:var(--code-ink);
+  }
+  .stepLine .ln{flex:0 0 18px;text-align:right;color:#5f7a99}
+  .stepLine .bp{flex:0 0 12px;color:transparent}
+  .stepLine.cur{background:rgba(242,194,48,.22)}
+  .stepLine.cur .bp{color:#e5484d}
+  .stepVars{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 14px}
+  .stepVars b{font-size:13px;color:var(--muted)}
+  .stepVars table{margin:6px 0 0;font-size:14px}
+  .stepVars th,.stepVars td{border:0;border-bottom:1px dashed var(--line);padding:4px 6px;background:transparent}
+  .stepVars td:first-child{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--blue-deep);font-weight:700}
+  .stepOut{
+    margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 14px;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  .stepOut span{font-family:"Noto Sans SC",sans-serif;color:var(--muted);font-size:13px}
+  .stepBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .stepBtns .stepCount{font-size:13.5px;color:var(--muted)}
+  @media (max-width:640px){
+    .stepGrid{grid-template-columns:minmax(0,1fr)}
+    .stepLine{font-size:13.5px}
+  }
+
   /* quiz */
   .quizQ{font-weight:700;font-size:16.5px;margin:4px 0 12px}
   .opt{
@@ -324,10 +355,10 @@
   <aside id="sidebar" aria-label="课程目录">
     <div class="brand">
       <div class="mark">Py</div>
-      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 16 章 35 节</small></div>
+      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 16 章 37 节</small></div>
     </div>
     <div class="progressBox">
-      <div class="row"><span>学习进度</span><b id="progressText">0 / 35 节</b></div>
+      <div class="row"><span>学习进度</span><b id="progressText">0 / 37 节</b></div>
       <div class="bar"><i id="progressBar"></i></div>
       <p>每节做完小测和编程题，目录里打勾。</p>
       <p id="storageNote">进度和代码保存在这台设备的浏览器里，刷新后恢复。</p>
@@ -1230,6 +1261,186 @@ while water < capacity:
 
 print(times)`
   }
+},
+{
+  id:"6-3", title:"for 循环实战：遍历、配对与嵌套",
+  goal:"把 for 的常用写法练熟：range 三种写法、遍历字典、enumerate、zip、累加/计数/找最大、嵌套循环。",
+  body:`
+<p>前两节讲了 for 和 while 怎么写。这一节讲实际写代码时 for 的常用招式。后面写算法，天天就是这些。</p>
+<h2>range 的三种写法</h2>
+<pre><code>for i in range(5):          # 0, 1, 2, 3, 4
+    print(i)
+for i in range(1, 6):       # 1, 2, 3, 4, 5
+    print(i)
+for i in range(0, 10, 2):   # 0, 2, 4, 6, 8，第三个数是步长
+    print(i)
+for i in range(5, 0, -1):   # 5, 4, 3, 2, 1，步长为负就是倒着数
+    print(i)</code></pre>
+<p>三种写法右端都不包含。想数到 100，就写 <code>range(1, 101)</code>。少写这 1，是最常见的差一位错误。</p>
+<h2>遍历列表：直接拿元素</h2>
+<pre><code>scores = [88, 95, 57, 76]
+for s in scores:
+    print(s)</code></pre>
+<p>只需要元素本身时，这样写最简单。不要写 <code>for i in range(len(scores))</code> 再用 <code>scores[i]</code>，绕远路还容易写错下标。</p>
+<p>只有两种情况需要下标：一是同时要序号，二是要改原列表里的元素，或拿相邻两个比。这时用下面两种写法。</p>
+<h2>enumerate：同时拿下标和值</h2>
+<pre><code>names = ["小明", "小红", "小刚"]
+for i, name in enumerate(names):
+    print(i, name)          # 0 小明 / 1 小红 / 2 小刚
+
+for i, name in enumerate(names, start=1):
+    print(f"第 {i} 名：{name}")   # 序号从 1 开始，排名、编号常用</code></pre>
+<h2>zip：同时遍历两个列表</h2>
+<p>姓名一个列表、分数一个列表，一一对应。用 zip 把它们配成对：</p>
+<pre><code>names = ["小明", "小红", "小刚"]
+scores = [88, 95, 57]
+for name, score in zip(names, scores):
+    print(name, score)</code></pre>
+<p>两个列表长度不一样时，zip 按短的那个停，多出来的不处理。写之前先确认两个列表对得上。</p>
+<h2>遍历字典：用 .items()</h2>
+<pre><code>menu = {"牛肉面": 18, "炒饭": 15, "饺子": 20}
+for dish, price in menu.items():
+    print(dish, price, "元")
+
+for dish in menu:           # 只写字典本身，拿到的是键
+    print(dish)</code></pre>
+<p><code>.items()</code> 每次给一对键和值。<code>.keys()</code> 只给键，<code>.values()</code> 只给值，用哪个看需要。</p>
+<h2>三个天天用的模式</h2>
+<p><b>累加：</b>先准备一个 0，循环里往上加。</p>
+<pre><code>total = 0
+for s in scores:
+    total += s
+print("总分", total)</code></pre>
+<p><b>计数：</b>先准备一个 0，符合条件就加 1。</p>
+<pre><code>pass_count = 0
+for s in scores:
+    if s &gt;= 60:
+        pass_count += 1
+print("及格人数", pass_count)</code></pre>
+<p><b>找最大：</b>先假设第一个最大，逐个比，更大的就换掉。想顺便记住是谁，把名字一起换。</p>
+<pre><code>best_name = names[0]
+best_score = scores[0]
+for name, score in zip(names, scores):
+    if score &gt; best_score:
+        best_score = score
+        best_name = name
+print("最高分", best_name, best_score)</code></pre>
+<p>找最小把大于号换成小于号，初始值换成一个很大的数或第一个元素。后面在种群里挑最优个体，就是这个模式。</p>
+<h2>嵌套循环：循环里套循环</h2>
+<pre><code>class_scores = [
+    [88, 92, 76],    # 小明三科
+    [95, 89, 90],    # 小红三科
+    [57, 64, 70],    # 小刚三科
+]
+for row in class_scores:        # 外层：一轮一个人
+    total = 0
+    for s in row:               # 内层：把这个人的三科加完
+        total += s
+    print("总分", total)</code></pre>
+<p>外层走一轮，内层要走完一整遍。外层 3 轮、内层每轮 3 次，内层代码一共执行 9 次。算两两之间的距离、遍历表格，都是这个结构。</p>
+<h2>break 和 continue 用在实处</h2>
+<pre><code># 找到就停：查库存里有没有饺子
+for dish, price in menu.items():
+    if dish == "饺子":
+        print("有饺子", price, "元")
+        break               # 找到了，后面的不用看了
+
+# 跳过不符合的：-1 表示缺考，不计入统计
+for s in [88, -1, 95, -1, 76]:
+    if s == -1:
+        continue            # 跳过这一轮
+    print("成绩", s)</code></pre>
+<h2>三个常见错误</h2>
+<p><b>一、循环里删列表元素。</b>边遍历边删，后面的元素会往前挪，紧接着的那个会被跳过：</p>
+<pre><code>nums = [2, 4, 6, 8]
+for n in nums:
+    if n % 2 == 0:
+        nums.remove(n)      # 结果是 [4, 8]，全是偶数却漏删了一半
+# 稳妥写法：新建一个列表，只装留下的
+nums = [n for n in nums if n % 2 != 0]</code></pre>
+<p><b>二、缩进错位。</b>想每轮都打印，却把 print 写在循环外，最后只打印一遍：</p>
+<pre><code>for s in scores:
+    total += s
+print(total)        # 在循环外，只执行一次。想看每轮变化就缩进到循环里</code></pre>
+<p><b>三、range 差一位。</b><code>range(1, 100)</code> 到 99 就停，想包含 100 写 <code>range(1, 101)</code>。结果总差一点时，先查这里。</p>
+<div class="tip">写循环前先想三件事：遍历谁、每轮做什么、结果存哪。想清楚再敲，少改很多遍。</div>`,
+  example:`# 菜单：遍历字典 + 累加
+menu = {"牛肉面": 18, "炒饭": 15, "饺子": 20}
+total = 0
+for dish, price in menu.items():
+    print(dish, price, "元")
+    total += price
+print("全点一遍要", total, "元")
+
+# 排名：enumerate 从 1 开始
+names = ["小明", "小红", "小刚"]
+scores = [88, 95, 57]
+for i, name in enumerate(names, start=1):
+    print(f"第 {i} 个登记：{name}")
+
+# 配对 + 计数 + 找最大
+pass_count = 0
+best_name = names[0]
+best_score = scores[0]
+for name, score in zip(names, scores):
+    if score >= 60:
+        pass_count += 1
+    if score > best_score:
+        best_score = score
+        best_name = name
+print("及格", pass_count, "人，最高分是", best_name, best_score)
+
+# 嵌套循环：每人三科求总分
+class_scores = [[88, 92, 76], [95, 89, 90], [57, 64, 70]]
+for i, row in enumerate(class_scores):
+    row_total = 0
+    for s in row:
+        row_total += s
+    print(names[i], "三科总分", row_total)`,
+  quiz:{ type:"fill",
+    q:"for i in range(2, 10, 3): print(i)，最后一行输出几？（只填数字）",
+    accept:["8"],
+    explain:"range(2, 10, 3) 依次是 2、5、8，下一个 11 超过右端 10 就停，所以最后一行是 8。" },
+  task:{
+    prompt:`<p>姓名和分数是两个对应的列表。把循环体补完，一次遍历算出三件事：总分 <code>total</code>、及格人数 <code>pass_count</code>（60 分及以上）、最高分是谁 <code>best_name</code> 和多少分 <code>best_score</code>。最后输出这几个结果。</p>`,
+    starter:`names = ["小明", "小红", "小刚", "小丽"]
+scores = [88, 95, 57, 76]
+
+total = 0
+pass_count = 0
+best_name = names[0]
+best_score = scores[0]
+
+for name, score in zip(names, scores):
+    pass   # 在这里补：累加 total、计数 pass_count、更新最高分
+
+print(total, pass_count, best_name, best_score)`,
+    tests:[
+      {label:"total 等于 316", code:`total == 316`},
+      {label:"pass_count 等于 3", code:`pass_count == 3`},
+      {label:"best_name 等于「小红」", code:`best_name == "小红"`},
+      {label:"best_score 等于 95", code:`best_score == 95`},
+      {label:"输出包含「小红」", stdout:"小红"}
+    ],
+    hints:["循环体里写三段：total += score；if score >= 60: pass_count += 1；if score > best_score: 同时更新 best_score 和 best_name。","注意缩进：三段都在 for 下面缩进 4 个空格，if 下面再多缩进一层。把 pass 那行删掉换成你的代码。"],
+    answer:`names = ["小明", "小红", "小刚", "小丽"]
+scores = [88, 95, 57, 76]
+
+total = 0
+pass_count = 0
+best_name = names[0]
+best_score = scores[0]
+
+for name, score in zip(names, scores):
+    total += score
+    if score >= 60:
+        pass_count += 1
+    if score > best_score:
+        best_score = score
+        best_name = name
+
+print(total, pass_count, best_name, best_score)`
+  }
 }
 ]}
 );
@@ -1540,7 +1751,7 @@ print(c.count)`
   }
 }
 ]},
-{ title:"模块、文件与异常", lessons:[
+{ title:"模块、文件、异常与调试", lessons:[
 {
   id:"9-1", title:"import：使用现成模块",
   goal:"学会导入标准库模块，认识 math 和 random 的常用功能。",
@@ -1671,6 +1882,139 @@ print(to_int("abc"))`,
 
 print(to_int("42"))
 print(to_int("abc"))`
+  }
+},
+{
+  id:"9-3", title:"调试：print 检验和打断点",
+  goal:"结果不对时，会用 print 一轮一轮查中间变量，会看报错的最后一行，会在 VS Code / PyCharm 里打断点单步看变量。",
+  body:`
+<p>写代码一定会遇到两种情况：一是报错停下，二是不报错但结果不对。第二种更常见，也更难查。这一节讲两个查问题的基本功：<b>print 检验</b>和<b>打断点</b>。先学会这两个，够用很久。</p>
+<h2>一、print 检验：把中间变量打出来看</h2>
+<p>想算 1 到 5 的和，应该是 15，跑出来是 10：</p>
+<pre><code>total = 0
+for i in range(1, 5):
+    total += i
+print(total)        # 输出 10，不对</code></pre>
+<p>光盯着代码看不出来，就在循环里加一行 print，把每一轮的 i 和 total 都打出来：</p>
+<pre><code>total = 0
+for i in range(1, 5):
+    total += i
+    print("i =", i, "total =", total)
+print("最后", total)</code></pre>
+<pre><code>i = 1 total = 1
+i = 2 total = 3
+i = 3 total = 6
+i = 4 total = 10
+最后 10</code></pre>
+<p>一轮一轮看：i 只走到 4，5 根本没进来。问题在 range 右端不包含，改成 <code>range(1, 6)</code> 就对了。</p>
+<p>print 检验的用法就这几条：</p>
+<ul>
+<li>循环里打印循环变量和中间变量，看每一轮对不对。</li>
+<li>打印时带上标签，如 <code>print("i =", i)</code>。只打数字，过一会就分不清谁是谁。</li>
+<li>函数结果不对，在函数开头打印参数，先确认传进来的值对不对。</li>
+<li>判断走错分支，在 if 前面打印条件里的变量。</li>
+<li>查完把检验用的 print 删掉或注释掉，别留在正式代码里。</li>
+</ul>
+<div class="tip">另一个常见 bug：累加写成 <code>total = i</code>（覆盖）而不是 <code>total += i</code>。print 一看就发现：total 每轮都等于 i，根本没往上加。</div>
+<h2>二、看报错：先看最后一行</h2>
+<p>报错时会出现一段 Traceback，样子大致是这样：</p>
+<pre><code>Traceback (most recent call last):
+  File "main.py", line 3, in &lt;module&gt;
+    print(scor)
+NameError: name 'scor' is not defined</code></pre>
+<p>读法：<b>最后一行</b>是错误类型和原因，先看它；往上一行是出错的代码；再往上 <code>line 3</code> 是行号。先去那一行看，再想原因。</p>
+<table>
+<tr><th>报错</th><th>多半是什么问题</th></tr>
+<tr><td><code>NameError</code></td><td>变量名拼错了，或还没赋值就先用。对比一下定义处和用处的拼写。</td></tr>
+<tr><td><code>IndexError</code></td><td>下标越界。列表长度是 n，下标只能到 n-1；循环里查 range 的右端。</td></tr>
+<tr><td><code>TypeError</code></td><td>类型对不上，如字符串和数字直接相加。先 print(type(x)) 看它到底是什么类型。</td></tr>
+<tr><td><code>SyntaxError</code> / <code>IndentationError</code></td><td>写法问题：漏冒号、括号没配对、缩进没对齐、用错中文标点。</td></tr>
+</table>
+<p>本站运行报错时，会先用中文提示大概是什么问题，原始报错附在下面，最后一行就是这里讲的错误类型。</p>
+<h2>三、打断点：让程序停住看变量</h2>
+<p><b>断点</b>就是在某一行做个标记，程序运行到这里先停住，不往下走。这时所有变量的值都能看。确认没问题，再让它走一行、或继续跑。</p>
+<p>和 print 比，断点不用改代码，一次能看全部变量。循环轮次多、变量多的时候，断点比 print 省事。</p>
+<p><b>在 VS Code 里：</b></p>
+<ul>
+<li>打开 .py 文件，在要停的那一行，点行号左边的空白处，出现一个红点，断点就打好了。再点一次取消。</li>
+<li>按 F5 以调试模式运行（第一次会让你选调试配置，选 Python 文件即可）。注意：直接点右上角的运行按钮不是调试，断点不会停。</li>
+<li>程序停在断点行，左边「变量」面板能看到当前所有变量的值，鼠标停在变量名上也能看。</li>
+</ul>
+<p><b>在 PyCharm 里：</b>同样点行号旁边的空白处打红点，然后右键文件选 Debug，或点工具栏的虫子图标以调试模式运行。停住后，下方调试窗口里看变量。</p>
+<p>停住以后，工具栏上几个按钮天天用：</p>
+<table>
+<tr><th>操作</th><th>作用</th></tr>
+<tr><td>继续（Resume / Continue）</td><td>放行，一直跑到下一个断点或结束。</td></tr>
+<tr><td>单步跳过（Step Over）</td><td>执行当前行，停到下一行。这一行里调用了函数，也不进去。</td></tr>
+<tr><td>单步进入（Step Into）</td><td>当前行调用了自己写的函数时，进到函数里面一行一行走。</td></tr>
+<tr><td>停止（Stop）</td><td>结束这次调试。</td></tr>
+</table>
+<p>快捷键两个软件不一样，鼠标停在按钮上会显示。记住按钮长什么样就行。</p>
+<p><b>条件断点：</b>循环跑几百轮，只想看某一轮。右键点红点，选编辑断点，填条件如 <code>i == 50</code>，程序只在 i 等于 50 时停。调算法时很常用。</p>
+<div class="tip warn"><b>本站的引擎不支持真断点。</b>站内练代码用 print 检验；真写代码时在自己电脑的 VS Code / PyCharm 里打断点，方法就是上面这些。下面这个演示就是模拟断点停住的样子。</div>
+<div class="stepDemo" id="stepDemo">
+<h3>单步演示：停住看变量</h3>
+<p class="stepNote">红点是断点位置。程序停在高亮行，<b>这一行还没执行</b>。点「下一步」走一行，右边变量跟着变。</p>
+<div class="stepGrid">
+<div class="stepCode" id="stepCode"></div>
+<div>
+<div class="stepVars"><b>变量</b><div id="stepVars"></div></div>
+<div class="stepOut" id="stepOut"></div>
+</div>
+</div>
+<div class="stepBtns">
+<button type="button" class="btn primary small" id="stepNext">下一步</button>
+<button type="button" class="btn small" id="stepReset">重置</button>
+<span class="stepCount" id="stepCount"></span>
+</div>
+<p class="stepNote" id="stepMsg" style="margin:10px 0 0"></p>
+</div>
+<h2>查问题的顺序</h2>
+<ul>
+<li>报错了：先看最后一行和行号，去那一行查。</li>
+<li>不报错但结果错：先在循环或函数里 print 中间变量，一轮一轮对。</li>
+<li>轮次多、变量多：打断点，单步走，盯着变量面板。</li>
+<li>改完再跑一遍，确认结果对了，再删检验用的 print。</li>
+</ul>`,
+  example:`# print 检验的例子：每一轮都把 i、s、total 打出来
+scores = [88, 76, 95, 64]
+total = 0
+for i, s in enumerate(scores):
+    total += s
+    print("i =", i, "s =", s, "total =", total)
+
+print("总分", total, "平均", total / len(scores))
+# 确认没问题后，循环里那行检验 print 就可以删掉了`,
+  quiz:{ type:"choice",
+    q:"断点打在 total += s 这一行，程序停住时，total 是什么状态？",
+    options:["已经加上了这一轮的 s","还没执行这一行，total 是上一轮的值","total 被清零了","看不到 total"],
+    answer:1,
+    explain:"断点停在这一行执行之前。想看加完之后的值，点一次单步跳过，停到下一行再看。" },
+  task:{
+    prompt:`<p>下面这段代码想算总分和平均分，正确结果是总分 323、平均 80.75，但现在跑出来不对。先在循环里加 print 看每一轮的 i 和 total，找出问题，改对它。不要改 scores 的数据。</p>`,
+    starter:`scores = [88, 76, 95, 64]
+
+total = 0
+for i in range(1, len(scores)):
+    total = scores[i]
+
+average = total / len(scores)
+print(total, average)`,
+    tests:[
+      {label:"total 等于 323", code:`total == 323`},
+      {label:"average 等于 80.75", code:`abs(average - 80.75) < 0.001`},
+      {label:"输出包含 323", stdout:"323"}
+    ],
+    hints:["先在循环里加 print(\"i =\", i, \"total =\", total)，看 i 从几开始、total 每轮怎么变。","两个问题：range(1, ...) 让 i 从 1 开始，漏了第一个分数 88；total = scores[i] 是覆盖，不是累加，要写 total += scores[i]。"],
+    answer:`scores = [88, 76, 95, 64]
+
+total = 0
+for i in range(len(scores)):
+    total += scores[i]
+    print("i =", i, "total =", total)
+
+average = total / len(scores)
+print(total, average)`
   }
 }
 ]},
@@ -3754,7 +4098,9 @@ function snapshot(){
   return {
     v: 1,
     p2: 3,
+    layout: 37,
     idx: state.idx,
+    idxId: LESSONS[state.idx] ? LESSONS[state.idx].id : null,
     editorTab: state.editorTab,
     code: state.code,
     doneQuiz: Array.from(state.doneQuiz),
@@ -3778,6 +4124,19 @@ function applySnapshot(s){
     return out;
   };
   state.idx = Number.isInteger(s.idx) ? Math.max(0, Math.min(s.idx, LESSONS.length - 1)) : 0;
+  if (typeof s.idxId === "string" && ids.has(s.idxId)){
+    state.idx = LESSONS.findIndex(l => l.id === s.idxId);
+  } else if (s.layout !== 37 && Number.isInteger(s.idx)){
+    /* 旧版 35 节时存的位置：按旧顺序找到那一节，再换算到新位置，
+       新增的 6-3、9-3 不会把人顶到别的节去。已完成记录本来就按 id 存，不受影响。 */
+    const OLD_ORDER = ["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2","5-1","5-2",
+      "6-1","6-2","7-1","7-2","8-1","8-2","9-1","9-2","10-1","10-2",
+      "11-0","11-1","11-2","12-1","12-2","12-3","13-1","13-2","13-3",
+      "14-1","14-2","15-1","15-2","16-1","16-2"];
+    const oldId = OLD_ORDER[Math.max(0, Math.min(s.idx, OLD_ORDER.length - 1))];
+    const ni = LESSONS.findIndex(l => l.id === oldId);
+    if (ni >= 0) state.idx = ni;
+  }
   state.editorTab = ["example", "exercise", "playground"].includes(s.editorTab) ? s.editorTab : "example";
   state.code = cleanObj(s.code, (k, v) =>
     typeof v === "string" && v.length <= 200000 &&
@@ -3904,6 +4263,57 @@ function renderTOC(){
   $("progressBar").style.width = (doneCount / LESSONS.length * 100) + "%";
 }
 
+/* ================= 单步演示（9-3 模拟断点） =================
+   预先算好的每一步：停在哪一行（还没执行）、变量值、已打印的输出。 */
+const STEP_LINES = [
+  "scores = [88, 76, 95]",
+  "total = 0",
+  "for i, s in enumerate(scores):",
+  "    total += s",
+  "    print(i, s, total)",
+  "print(\"总分\", total)",
+];
+const STEP_STEPS = [
+  { line:0, vars:[], out:"", msg:"程序停在第 1 行，还没执行。这时还没有任何变量。" },
+  { line:1, vars:[["scores","[88, 76, 95]"]], out:"", msg:"第 1 行执行完了，scores 有值了。停在第 2 行。" },
+  { line:2, vars:[["scores","[88, 76, 95]"],["total","0"]], out:"", msg:"total 准备好了。停在 for 行，准备取第一个元素。" },
+  { line:3, vars:[["scores","[88, 76, 95]"],["total","0"],["i","0"],["s","88"]], out:"", msg:"进入循环第一轮：i 是 0，s 是 88。停在 total += s 这一行，total 还是 0，还没加。" },
+  { line:4, vars:[["scores","[88, 76, 95]"],["total","88"],["i","0"],["s","88"]], out:"", msg:"total 加上了 88。停在 print 行，还没打印。" },
+  { line:2, vars:[["scores","[88, 76, 95]"],["total","88"],["i","0"],["s","88"]], out:"0 88 88", msg:"打印完了，回到 for 行取下一个元素。" },
+  { line:3, vars:[["scores","[88, 76, 95]"],["total","88"],["i","1"],["s","76"]], out:"0 88 88", msg:"第二轮：i 是 1，s 是 76，total 还是上一轮的 88。" },
+  { line:4, vars:[["scores","[88, 76, 95]"],["total","164"],["i","1"],["s","76"]], out:"0 88 88", msg:"88 + 76 = 164，total 更新了。" },
+  { line:2, vars:[["scores","[88, 76, 95]"],["total","164"],["i","1"],["s","76"]], out:"0 88 88\n1 76 164", msg:"回到 for 行，取最后一个元素。" },
+  { line:3, vars:[["scores","[88, 76, 95]"],["total","164"],["i","2"],["s","95"]], out:"0 88 88\n1 76 164", msg:"第三轮：i 是 2，s 是 95。total 还没加这一轮。" },
+  { line:4, vars:[["scores","[88, 76, 95]"],["total","259"],["i","2"],["s","95"]], out:"0 88 88\n1 76 164", msg:"164 + 95 = 259。" },
+  { line:5, vars:[["scores","[88, 76, 95]"],["total","259"],["i","2"],["s","95"]], out:"0 88 88\n1 76 164\n2 95 259", msg:"列表取完了，循环结束。停在最后一行，total 是 259。" },
+  { line:-1, vars:[["scores","[88, 76, 95]"],["total","259"],["i","2"],["s","95"]], out:"0 88 88\n1 76 164\n2 95 259\n总分 259", msg:"运行结束。在 VS Code 里打断点单步走，看到的就是这个样子，只是变量更多。" },
+];
+function initStepDemo(){
+  const codeBox = $("stepCode");
+  if (!codeBox) return;
+  let step = 0;
+  const render = () => {
+    const curStep = STEP_STEPS[step];
+    codeBox.innerHTML = STEP_LINES.map((text, i) =>
+      '<div class="stepLine' + (i === curStep.line ? " cur" : "") + '">' +
+      '<span class="bp">●</span><span class="ln">' + (i + 1) + "</span><span>" +
+      esc(text) + "</span></div>").join("");
+    $("stepVars").innerHTML = curStep.vars.length
+      ? "<table>" + curStep.vars.map(v =>
+          "<tr><td>" + esc(v[0]) + "</td><td>" + esc(v[1]) + "</td></tr>").join("") + "</table>"
+      : '<p style="margin:6px 0 0;font-size:14px;color:var(--muted)">还没有变量</p>';
+    $("stepOut").innerHTML = "<span>已打印的输出</span>\n" +
+      (curStep.out ? esc(curStep.out) : "（还没有输出）");
+    $("stepMsg").textContent = curStep.msg;
+    $("stepCount").textContent = "第 " + (step + 1) + " / " + STEP_STEPS.length + " 步";
+    $("stepNext").disabled = step >= STEP_STEPS.length - 1;
+    $("stepNext").textContent = step >= STEP_STEPS.length - 1 ? "走完了" : "下一步";
+  };
+  $("stepNext").onclick = () => { if (step < STEP_STEPS.length - 1){ step++; render(); } };
+  $("stepReset").onclick = () => { step = 0; render(); };
+  render();
+}
+
 /* ================= 课程渲染 ================= */
 function renderLesson(){
   const les = cur();
@@ -3914,6 +4324,7 @@ function renderLesson(){
   $("lessonTitle").textContent = les.title;
   $("lessonGoal").innerHTML = "<b>目标：</b>" + les.goal;
   $("lessonBody").innerHTML = les.body;
+  initStepDemo();
   $("taskPrompt").innerHTML = les.task.prompt;
   $("quizDone").className = "doneTag" + (state.doneQuiz.has(les.id) ? " show" : "");
   $("taskDone").className = "doneTag" + (state.doneTask.has(les.id) ? " show" : "");
