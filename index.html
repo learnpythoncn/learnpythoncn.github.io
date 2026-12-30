@@ -76,6 +76,8 @@
     font-size:14px;font-weight:800;color:var(--blue-deep);line-height:1.5;
   }
   .partTitle:first-child{margin-top:14px}
+  .partTitle.p3{background:#fdeeda;color:#8a4b08}
+  @media (prefers-color-scheme: dark){ .partTitle.p3{background:#3a2a12;color:#f2c230} }
   .chapTitle{margin:20px 6px 6px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em}
   .chapTitle span{color:var(--blue);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;margin-right:6px}
   .lessonBtn{
@@ -343,7 +345,7 @@
   <aside id="sidebar" aria-label="课程目录">
     <div class="brand">
       <div class="mark">Py</div>
-      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 15 章 35 节</small></div>
+      <div><b>learnpython</b><small>基础篇 + 算法实战篇 + 机械臂篇 · 共 21 章 47 节</small></div>
     </div>
     <nav id="toc"></nav>
     <p class="sideFoot">代码直接在浏览器里运行，不用装软件。</p>
@@ -3820,6 +3822,1010 @@ print("@@GANTT@@ " + str(best_fit) + " | " + ";".join(
 ]}
 );
 
+/* ================= 第三部分 · 机械臂篇（Fairino Python SDK） =================
+   站内没有真机械臂：运行第三部分的示例/练习时，网页会在代码前面自动
+   加一段模拟机器人（下面的 ROBOT_SIM），方法只打印动作、记录调用顺序、
+   返回 0，查询类返回固定值。学员代码的写法和真机完全一样；到真机上
+   把第一行换成 from fairino import Robot 即可，其余不用改。
+   函数名和参数按《Python API 开发手册》SDK-v2.0.0。 */
+const ROBOT_SIM = `
+_calls = []
+def _names():
+    return [c[0] for c in _calls]
+def _args(name):
+    for c in _calls:
+        if c[0] == name:
+            return c[1]
+    return None
+def _all(name):
+    return [c for c in _calls if c[0] == name]
+
+class _SimRobot:
+    def __init__(self):
+        self.joint = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+        self.tcp = [350.0, 0.0, 320.0, 180.0, 0.0, 180.0]
+        self.di = {0: 1, 1: 1, 2: 1}
+        self.drag = 0
+    def _log(self, name, args, kwargs):
+        _calls.append((name, args, kwargs))
+        print("[模拟]", name, args, kwargs if kwargs else "")
+        return 0
+    def Mode(self, state):
+        return self._log("Mode", (state,), {})
+    def RobotEnable(self, state):
+        return self._log("RobotEnable", (state,), {})
+    def DragTeachSwitch(self, state):
+        self.drag = state
+        return self._log("DragTeachSwitch", (state,), {})
+    def IsInDragTeach(self):
+        self._log("IsInDragTeach", (), {})
+        return 0, self.drag
+    def GetSDKVersion(self):
+        self._log("GetSDKVersion", (), {})
+        return 0, ["SDK-v2.0.0", "模拟控制器"]
+    def GetControllerIP(self):
+        self._log("GetControllerIP", (), {})
+        return 0, "192.168.58.2"
+    def StartJOG(self, ref, nb, direction, max_dis, vel=20.0, acc=100.0):
+        return self._log("StartJOG", (ref, nb, direction, max_dis), {"vel": vel, "acc": acc})
+    def StopJOG(self, ref):
+        return self._log("StopJOG", (ref,), {})
+    def ImmStopJOG(self):
+        return self._log("ImmStopJOG", (), {})
+    def MoveJ(self, joint_pos, tool, user, desc_pos=None, vel=20.0, acc=0.0,
+              ovl=100.0, exaxis_pos=None, blendT=-1.0, offset_flag=0, offset_pos=None):
+        self.joint = list(joint_pos)
+        return self._log("MoveJ", (list(joint_pos), tool, user),
+                         {"vel": vel, "ovl": ovl, "blendT": blendT})
+    def MoveL(self, desc_pos, tool, user, joint_pos=None, vel=20.0, acc=0.0,
+              ovl=100.0, blendR=-1.0, exaxis_pos=None, search=0,
+              offset_flag=0, offset_pos=None):
+        self.tcp = list(desc_pos)
+        return self._log("MoveL", (list(desc_pos), tool, user),
+                         {"vel": vel, "ovl": ovl, "blendR": blendR})
+    def MoveC(self, desc_pos_p, tool_p, user_p, desc_pos_t, tool_t, user_t,
+              joint_pos_p=None, joint_pos_t=None, vel_p=20.0, acc_p=0.0,
+              exaxis_pos_p=None, offset_flag_p=0, offset_pos_p=None,
+              vel_t=20.0, acc_t=0.0, exaxis_pos_t=None, offset_flag_t=0,
+              offset_pos_t=None, ovl=100.0, blendR=-1.0):
+        self.tcp = list(desc_pos_t)
+        return self._log("MoveC", (list(desc_pos_p), tool_p, user_p,
+                                    list(desc_pos_t), tool_t, user_t),
+                         {"vel_p": vel_p, "vel_t": vel_t, "ovl": ovl, "blendR": blendR})
+    def MoveCart(self, desc_pos, tool, user, vel=20.0, acc=0.0, ovl=100.0,
+                 blendT=-1.0, config=-1):
+        self.tcp = list(desc_pos)
+        return self._log("MoveCart", (list(desc_pos), tool, user),
+                         {"vel": vel, "ovl": ovl, "blendT": blendT})
+    def StopMotion(self):
+        return self._log("StopMotion", (), {})
+    def SetDO(self, io_id, status, smooth=0, block=0):
+        return self._log("SetDO", (io_id, status), {"smooth": smooth, "block": block})
+    def SetToolDO(self, io_id, status, smooth=0, block=0):
+        return self._log("SetToolDO", (io_id, status), {"smooth": smooth, "block": block})
+    def SetAO(self, io_id, value, block=0):
+        return self._log("SetAO", (io_id, value), {"block": block})
+    def SetToolAO(self, io_id, value, block=0):
+        return self._log("SetToolAO", (io_id, value), {"block": block})
+    def GetDI(self, io_id, block=0):
+        self._log("GetDI", (io_id,), {"block": block})
+        return 0, self.di.get(io_id, 0)
+    def GetToolDI(self, io_id, block=0):
+        self._log("GetToolDI", (io_id,), {"block": block})
+        return 0, 0
+    def WaitDI(self, io_id, status, maxtime, opt):
+        return self._log("WaitDI", (io_id, status, maxtime, opt), {})
+    def WaitToolDI(self, io_id, status, maxtime, opt):
+        return self._log("WaitToolDI", (io_id, status, maxtime, opt), {})
+    def GetAI(self, io_id, block=0):
+        self._log("GetAI", (io_id,), {"block": block})
+        return 0, 50
+    def GetToolAI(self, io_id, block=0):
+        self._log("GetToolAI", (io_id,), {"block": block})
+        return 0, 50
+    def WaitAI(self, io_id, sign, value, maxtime, opt):
+        return self._log("WaitAI", (io_id, sign, value, maxtime, opt), {})
+    def SetSpeed(self, vel):
+        return self._log("SetSpeed", (vel,), {})
+    def SetToolCoord(self, coord_id, t_coord, coord_type, install):
+        return self._log("SetToolCoord", (coord_id, list(t_coord), coord_type, install), {})
+    def SetWObjCoord(self, coord_id, w_coord):
+        return self._log("SetWObjCoord", (coord_id, list(w_coord)), {})
+    def SetLoadWeight(self, weight):
+        return self._log("SetLoadWeight", (weight,), {})
+    def SetLoadCoord(self, x, y, z):
+        return self._log("SetLoadCoord", (x, y, z), {})
+    def WaitMs(self, t_ms):
+        return self._log("WaitMs", (t_ms,), {})
+    def GetActualJointPosDegree(self, flag=1):
+        self._log("GetActualJointPosDegree", (), {"flag": flag})
+        return 0, list(self.joint)
+    def GetActualTCPPose(self, flag=1):
+        self._log("GetActualTCPPose", (), {"flag": flag})
+        return 0, list(self.tcp)
+    def GetActualTCPNum(self, flag=1):
+        self._log("GetActualTCPNum", (), {"flag": flag})
+        return 0, 0
+    def GetActualWObjNum(self, flag=1):
+        self._log("GetActualWObjNum", (), {"flag": flag})
+        return 0, 0
+    def GetForwardKin(self, joint_pos):
+        self._log("GetForwardKin", (list(joint_pos),), {})
+        return 0, [350.0, 0.0, 320.0, 180.0, 0.0, 180.0]
+    def GetInverseKin(self, kin_type, desc_pos, config=-1):
+        self._log("GetInverseKin", (kin_type, list(desc_pos), config), {})
+        return 0, [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+    def SetAnticollision(self, mode, level, config):
+        return self._log("SetAnticollision", (mode, list(level), config), {})
+    def SetCollisionStrategy(self, strategy):
+        return self._log("SetCollisionStrategy", (strategy,), {})
+    def ResetAllError(self):
+        return self._log("ResetAllError", (), {})
+
+class Robot:
+    @staticmethod
+    def RPC(ip):
+        _calls.append(("RPC", (ip,), {}))
+        print("[模拟] 已连接机器人", ip)
+        return _SimRobot()
+`;
+
+CHAPTERS.push(
+{ title:"机械臂入门", part:3, lessons:[
+{
+  id:"16-1", title:"连接、上使能、手自动与拖动示教",
+  goal:"用 Robot.RPC 连上机器人，会切手自动模式、上使能、进出拖动示教。",
+  body:`
+<p>这一部分学法奥（Fairino）机械臂的 Python 指令。干机械臂的同学直接从这里开始，前面基础篇的变量、函数、if 判断够用了。</p>
+<div class="tip"><b>先说清站内怎么练：</b>网页里没有真机械臂，运行代码时用的是一个<b>模拟机器人</b>，每条指令会打印出来、返回 0。到真机上，代码第一行换成 <code>from fairino import Robot</code>，其余写法完全一样。站内不用写这一行，写了会报错。</div>
+<h2>连接机器人</h2>
+<pre><code>from fairino import Robot   # 真机上写这行，站内不用
+robot = Robot.RPC('192.168.58.2')</code></pre>
+<p><code>Robot.RPC(ip)</code> 按 IP 连接控制器，返回一个机器人对象，后面所有指令都通过 <code>robot.指令名(...)</code> 发。出厂默认 IP 是 <code>192.168.58.2</code>，现场改过就用现场的。电脑和机器人要在同一网段。</p>
+<h2>模式与使能</h2>
+<table>
+<tr><th>指令</th><th>作用</th><th>参数</th></tr>
+<tr><td><code>Mode(state)</code></td><td>手自动模式切换</td><td>0 自动，1 手动</td></tr>
+<tr><td><code>RobotEnable(state)</code></td><td>上使能 / 下使能</td><td>1 上使能，0 下使能</td></tr>
+<tr><td><code>DragTeachSwitch(state)</code></td><td>进出拖动示教</td><td>1 进入，0 退出</td></tr>
+<tr><td><code>IsInDragTeach()</code></td><td>查询是否在拖动模式</td><td>返回 (错误码, 状态)</td></tr>
+</table>
+<p>顺序记牢：<b>先连接，再切模式，再上使能</b>，然后才能运动。拖动示教是手动模式下用手掰着机械臂走、记点位用的，<b>必须在手动模式下才能进入</b>。自动运行程序时切回自动模式。</p>
+<h2>单位</h2>
+<p>全手册统一：位置用<b>毫米（mm）</b>，姿态和关节角用<b>度（°）</b>。写点位时别把米和毫米搞混，这是最常见的低级错误。</p>
+<div class="tip warn"><b>安全：</b>手册里的示例默认机器人已开机使能、工作空间内没有干涉。真机调试前先确认周围没人没障碍，第一次跑新程序把速度调低，手放在急停边上。</div>`,
+  example:`# 站内是模拟机器人；真机上第一行加：from fairino import Robot
+robot = Robot.RPC('192.168.58.2')
+
+ret, version = robot.GetSDKVersion()
+print("SDK 版本", version, "错误码", ret)
+
+ret = robot.Mode(0)          # 0 自动模式
+print("切自动模式，错误码", ret)
+ret = robot.RobotEnable(1)   # 1 上使能
+print("上使能，错误码", ret)
+
+# 拖动示教：必须先切手动
+robot.Mode(1)
+robot.DragTeachSwitch(1)
+ret, state = robot.IsInDragTeach()
+print("拖动状态", state)
+robot.DragTeachSwitch(0)
+robot.Mode(0)`,
+  quiz:{ type:"choice",
+    q:"想用手掰着机械臂记点位（拖动示教），正确的顺序是？",
+    options:["自动模式下直接 DragTeachSwitch(1)","先 Mode(1) 切手动，再 DragTeachSwitch(1)","先 RobotEnable(0) 下使能，再拖动","先 Mode(0)，再 DragTeachSwitch(1)"],
+    answer:1,
+    explain:"拖动示教必须在手动模式下进入：先 Mode(1)，再 DragTeachSwitch(1)。记完点退出拖动、切回自动。" },
+  task:{
+    prompt:`<p>写一段开机流程：连接 <code>192.168.58.2</code>，切到自动模式，上使能，并把每步的错误码打印出来。</p>`,
+    starter:`# 站内是模拟机器人，不用写 import
+robot = Robot.RPC('192.168.58.2')
+
+# 1. 切自动模式，错误码存进 ret 并打印
+# 2. 上使能，错误码存进 ret 并打印
+`,
+    tests:[
+      {label:"用默认 IP 连接了机器人", code:`_args("RPC") == ('192.168.58.2',)`},
+      {label:"先切模式、再上使能（顺序对）", code:`_names().index("Mode") < _names().index("RobotEnable")`},
+      {label:"切的是自动模式 Mode(0)", code:`_args("Mode") == (0,)`},
+      {label:"上使能 RobotEnable(1)", code:`_args("RobotEnable") == (1,)`},
+    ],
+    hints:["Mode(0) 是自动，Mode(1) 是手动。","ret = robot.Mode(0)，再 print(ret)；使能同理，RobotEnable(1)。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+
+ret = robot.Mode(0)
+print("切自动模式，错误码", ret)
+ret = robot.RobotEnable(1)
+print("上使能，错误码", ret)`
+  }
+},
+{
+  id:"16-2", title:"错误码规矩：每步都查 ret",
+  goal:"知道每条指令都返回错误码，0 成功、非 0 失败，并写一个统一的检查函数。",
+  body:`
+<p>Fairino 的指令有个统一规矩：<b>返回值就是错误码，0 表示成功，非 0 表示失败</b>。查询类指令多返回一个值，写法是 <code>ret, 结果 = robot.查询指令()</code>，先看 ret 再用结果。</p>
+<h2>常见错误码</h2>
+<table>
+<tr><th>错误码</th><th>意思</th><th>先查什么</th></tr>
+<tr><td>0</td><td>调用成功</td><td>—</td></tr>
+<tr><td>-3</td><td>通讯失败</td><td>网线、IP 对不对</td></tr>
+<tr><td>3</td><td>参数个数不一致</td><td>少传或多传了参数</td></tr>
+<tr><td>4</td><td>参数值异常</td><td>参数类型或范围</td></tr>
+<tr><td>14</td><td>接口执行失败</td><td>示教器界面是否报故障</td></tr>
+<tr><td>18</td><td>机器人程序正在运行</td><td>先停止程序再操作</td></tr>
+<tr><td>32</td><td>关节超限</td><td>拖动模式把关节移回限位内</td></tr>
+<tr><td>37</td><td>工具号错误</td><td>工具号是否在 0~14</td></tr>
+<tr><td>40</td><td>速度百分比超限</td><td>速度是否在 0~100</td></tr>
+<tr><td>76</td><td>等待超时</td><td>IO 信号有没有进来、接线</td></tr>
+<tr><td>112</td><td>给定位姿无法到达</td><td>点位是否超出工作范围</td></tr>
+</table>
+<p>完整对照表在手册最后。现场遇到没见过的码，先查表，别猜。</p>
+<h2>写个检查函数，别每步手写 if</h2>
+<pre><code>def check(ret, what):
+    if ret != 0:
+        print(what, "失败，错误码", ret)
+        return False
+    print(what, "成功")
+    return True
+
+check(robot.Mode(0), "切自动模式")
+check(robot.RobotEnable(1), "上使能")</code></pre>
+<div class="tip warn"><b>最忌讳的写法：</b>不看 ret 一路往下发。使能失败了还发运动指令，轻则报错停机，重则动作和你想的不一样。关键步骤失败就停下来查，别硬闯。</div>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+
+def check(ret, what):
+    if ret != 0:
+        print(what, "失败，错误码", ret)
+        return False
+    print(what, "成功")
+    return True
+
+ok = check(robot.Mode(0), "切自动模式")
+if ok:
+    check(robot.RobotEnable(1), "上使能")
+
+# 手动喂一个假错误码，看检查函数怎么反应
+check(4, "演示：参数写错")`,
+  quiz:{ type:"choice",
+    q:"robot.MoveJ(...) 返回了 40，说明什么？",
+    options:["运动成功，速度是 40","速度百分比超限，检查速度参数","关节超限","通讯失败"],
+    answer:1,
+    explain:"错误码 40 是速度百分比超限。速度类参数范围 0~100，传了超过 100 的值就会报这个。" },
+  task:{
+    prompt:`<p>写一个 <code>check(ret, what)</code> 函数：ret 为 0 时打印成功并返回 <code>True</code>，非 0 时打印失败和错误码并返回 <code>False</code>。然后连接机器人，用 check 检查切自动模式和上使能两步。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+
+def check(ret, what):
+    # 在这里写判断
+    pass
+
+# 用 check 检查 Mode(0) 和 RobotEnable(1)
+`,
+    tests:[
+      {label:"check(0, ...) 返回 True", code:`check(0, "测试") == True`},
+      {label:"check(4, ...) 返回 False", code:`check(4, "测试") == False`},
+      {label:"切了自动模式并上使能", code:`_args("Mode") == (0,) and _args("RobotEnable") == (1,)`},
+    ],
+    hints:["if ret != 0: 打印失败，return False；否则打印成功，return True。","调用写法：check(robot.Mode(0), \"切自动模式\")。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+
+def check(ret, what):
+    if ret != 0:
+        print(what, "失败，错误码", ret)
+        return False
+    print(what, "成功")
+    return True
+
+check(robot.Mode(0), "切自动模式")
+check(robot.RobotEnable(1), "上使能")`
+  }
+},
+]},
+{ title:"运动指令", part:3, lessons:[
+{
+  id:"17-1", title:"两种位置：MoveJ、MoveL、MoveCart",
+  goal:"分清关节位置和笛卡尔位姿，会用 MoveJ 走关节、MoveL 走直线、MoveCart 点到点。",
+  body:`
+<p>描述机械臂位置有两种写法，这是运动指令的地基：</p>
+<table>
+<tr><th></th><th>关节位置 joint_pos</th><th>笛卡尔位姿 desc_pos</th></tr>
+<tr><td>写法</td><td>[j1, j2, j3, j4, j5, j6]</td><td>[x, y, z, rx, ry, rz]</td></tr>
+<tr><td>单位</td><td>度</td><td>mm、mm、mm、度、度、度</td></tr>
+<tr><td>意思</td><td>六个关节各转到多少度</td><td>工具末端在空间中的位置和朝向</td></tr>
+</table>
+<h2>三条常用运动指令</h2>
+<table>
+<tr><th>指令</th><th>怎么走</th><th>用在哪</th></tr>
+<tr><td><code>MoveJ(joint_pos, tool, user)</code></td><td>关节空间运动，路径是弯的，但快</td><td>大范围转移、回安全点</td></tr>
+<tr><td><code>MoveL(desc_pos, tool, user)</code></td><td>笛卡尔直线，末端走直线</td><td>接近工件、下降抓取、抬起</td></tr>
+<tr><td><code>MoveCart(desc_pos, tool, user)</code></td><td>笛卡尔点到点，路径不保证直线</td><td>只关心到没到目标位姿</td></tr>
+</table>
+<p><code>tool</code> 是工具号、<code>user</code> 是工件号，范围都是 0~14，第 19 章细讲。没建坐标系时都传 0。</p>
+<h2>速度与阻塞</h2>
+<ul>
+<li><code>vel</code>：速度百分比 0~100，默认 20。调试时用 10~20，别一上来 100。</li>
+<li><code>ovl</code>：速度缩放因子 0~100，默认 100，在 vel 基础上再缩放。</li>
+<li><code>blendT</code> / <code>blendR</code>：<b>-1 表示阻塞</b>，等这条运动走完才执行下一行；给 0 以上的数表示平滑过渡、不等走完（MoveJ 的 blendT 单位 ms，MoveL 的 blendR 是平滑半径 mm）。新手先全用默认 -1，一条走完再走下一条，动作可预测。</li>
+</ul>
+<div class="tip"><b>选指令的经验：</b>空中转移用 MoveJ（快），最后接近工件的那一段用 MoveL（直，不会斜着撞进去）。</div>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+home = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]      # 关节位置，单位度
+above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0] # 笛卡尔位姿，mm + 度
+
+ret = robot.MoveJ(home, 0, 0, vel=20)    # 关节运动回安全点
+print("MoveJ 错误码", ret)
+ret = robot.MoveL(above, 0, 0, vel=20)   # 直线到抓取点上方
+print("MoveL 错误码", ret)
+ret = robot.MoveCart(above, 0, 0, vel=20)  # 点到点（这里演示写法）
+print("MoveCart 错误码", ret)`,
+  quiz:{ type:"choice",
+    q:"下降抓取工件的那一段，应该用哪条指令？为什么？",
+    options:["MoveJ，因为快","MoveL，因为末端走直线，不会斜着撞进工件","MoveCart，因为路径最短","随便，哪条都一样"],
+    answer:1,
+    explain:"接近和离开工件要走直线，用 MoveL。MoveJ 路径是弯的，空中转移才用它。" },
+  task:{
+    prompt:`<p>已给出安全点关节位置 <code>home</code> 和抓取上方点位姿 <code>above</code>。连接、切自动、上使能后：先 <code>MoveJ</code> 回安全点（工具 0、工件 0），再 <code>MoveL</code> 直线到 above，速度 <code>vel=15</code>。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+home = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+
+# 切自动、上使能，然后 MoveJ 回 home，再 MoveL 到 above（vel=15）
+`,
+    tests:[
+      {label:"先使能再运动", code:`_names().index("RobotEnable") < _names().index("MoveJ")`},
+      {label:"MoveJ 去的是 home，工具/工件都是 0", code:`_args("MoveJ") == (home, 0, 0)`},
+      {label:"MoveL 去的是 above", code:`_args("MoveL") == (above, 0, 0)`},
+      {label:"MoveL 速度 vel=15", code:`_all("MoveL")[0][2]["vel"] == 15`},
+      {label:"顺序：MoveJ 在 MoveL 前", code:`_names().index("MoveJ") < _names().index("MoveL")`},
+    ],
+    hints:["robot.MoveJ(home, 0, 0)，robot.MoveL(above, 0, 0, vel=15)。","别忘了先 Mode(0) 和 RobotEnable(1)。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+home = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.MoveJ(home, 0, 0, vel=20)
+robot.MoveL(above, 0, 0, vel=15)`
+  }
+},
+{
+  id:"17-2", title:"圆弧 MoveC 与点动 JOG",
+  goal:"会用 MoveC 走圆弧，用 StartJOG 点动单轴并正确停止。",
+  body:`
+<h2>MoveC：圆弧运动</h2>
+<p>绕开障碍、走弧线轨迹时用圆弧。它需要两个点：<b>路径点</b>（弧线中间经过的点）和<b>目标点</b>（弧线终点），当前点、路径点、目标点三点定一条弧。</p>
+<pre><code>robot.MoveC(desc_pos_p, tool_p, user_p,
+            desc_pos_t, tool_t, user_t, vel_p=20, vel_t=20)</code></pre>
+<p>参数带 <code>_p</code> 的是路径点，带 <code>_t</code> 的是目标点。路径点选得不好会报 69/70（圆弧指令点错误），三点别共线。</p>
+<h2>点动 JOG：手动挪一小步</h2>
+<p>调试时想让某个关节或某个方向挪一点，用点动：</p>
+<pre><code>robot.StartJOG(ref, nb, dir, max_dis, vel=20, acc=100)</code></pre>
+<table>
+<tr><th>参数</th><th>取值</th></tr>
+<tr><td><code>ref</code> 参考系</td><td>0 关节点动，2 基坐标系，4 工具坐标系，8 工件坐标系</td></tr>
+<tr><td><code>nb</code> 轴号</td><td>1~6：关节 1~6，或 x、y、z、rx、ry、rz</td></tr>
+<tr><td><code>dir</code> 方向</td><td>0 负方向，1 正方向</td></tr>
+<tr><td><code>max_dis</code></td><td>单次点动最大角度/距离，度或 mm</td></tr>
+</table>
+<p>停止有两种：<code>StopJOG(ref)</code> 减速停（ref 取 1/3/5/9，对应上面四种参考系），<code>ImmStopJOG()</code> 立即停。点动是「发了就一直走、走满 max_dis 或被停」，所以发完点动要记得停。</p>
+<div class="tip warn"><b>点动前先想清方向：</b>关节点动转的是单个关节，基坐标点动挪的是末端位置。方向搞反了会往工件里撞，max_dis 先给小一点。</div>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+# 圆弧：经路径点 p 到目标点 t
+p = [450.0, 100.0, 350.0, 180.0, 0.0, 180.0]
+t = [400.0, 200.0, 350.0, 180.0, 0.0, 180.0]
+ret = robot.MoveC(p, 0, 0, t, 0, 0, vel_p=20, vel_t=20)
+print("MoveC 错误码", ret)
+
+# 点动：1 关节正方向挪 10 度，然后立即停
+robot.StartJOG(0, 1, 1, 10.0, vel=20)
+robot.ImmStopJOG()
+
+# 基坐标系点动：x 轴负方向挪 20mm，减速停
+robot.StartJOG(2, 1, 0, 20.0, vel=20)
+robot.StopJOG(3)`,
+  quiz:{ type:"choice",
+    q:"StartJOG(0, 2, 0, 5.0) 是什么意思？",
+    options:["基坐标系 y 轴负方向挪 5mm","2 关节负方向点动，单次最多 5 度","工具坐标系点动 5 秒","2 号工具负方向运动"],
+    answer:1,
+    explain:"ref=0 是关节点动，nb=2 是 2 关节，dir=0 负方向，max_dis=5.0 度。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后：① 用 <code>MoveC</code> 经路径点 <code>p</code> 走圆弧到目标点 <code>t</code>（工具/工件都 0）；② 点动 2 关节负方向、单次最多 5 度，然后立即停止。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+p = [450.0, 100.0, 350.0, 180.0, 0.0, 180.0]
+t = [400.0, 200.0, 350.0, 180.0, 0.0, 180.0]
+
+# 切自动、上使能，MoveC 走圆弧，再点动并立即停
+`,
+    tests:[
+      {label:"MoveC 路径点和目标点传对了", code:`_args("MoveC") == (p, 0, 0, t, 0, 0)`},
+      {label:"点动参数：关节点动、2 关节、负方向、5 度", code:`_args("StartJOG") == (0, 2, 0, 5.0) or _args("StartJOG") == (0, 2, 0, 5)`},
+      {label:"点动后立即停止", code:`_names().index("StartJOG") < _names().index("ImmStopJOG")`},
+    ],
+    hints:["MoveC 前六个参数：p, 0, 0, t, 0, 0。","StartJOG(0, 2, 0, 5.0)，停用 ImmStopJOG()。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+p = [450.0, 100.0, 350.0, 180.0, 0.0, 180.0]
+t = [400.0, 200.0, 350.0, 180.0, 0.0, 180.0]
+
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.MoveC(p, 0, 0, t, 0, 0, vel_p=20, vel_t=20)
+robot.StartJOG(0, 2, 0, 5.0, vel=20)
+robot.ImmStopJOG()`
+  }
+},
+]},
+{ title:"IO 与夹爪", part:3, lessons:[
+{
+  id:"18-1", title:"数字量 IO：用 DO 控制夹爪",
+  goal:"会用 SetDO/SetToolDO 输出、GetDI/GetToolDI 读输入，写夹爪开合。",
+  body:`
+<p>机械臂光会走还不够，抓东西靠夹爪，夹爪靠 IO 信号控制：</p>
+<table>
+<tr><th>指令</th><th>作用</th><th>编号范围</th></tr>
+<tr><td><code>SetDO(id, status)</code></td><td>控制箱数字量输出</td><td>id 0~15，status 0 关 1 开</td></tr>
+<tr><td><code>SetToolDO(id, status)</code></td><td>工具末端数字量输出</td><td>id 0~1</td></tr>
+<tr><td><code>GetDI(id)</code></td><td>读控制箱数字量输入</td><td>id 0~15，返回 (错误码, 0/1)</td></tr>
+<tr><td><code>GetToolDI(id)</code></td><td>读工具末端数字量输入</td><td>id 0~1，返回 (错误码, 0/1)</td></tr>
+</table>
+<p>夹爪接在末端就用 ToolDO，接在控制箱就用 DO。<b>哪一路信号、1 是开还是合，以现场接线为准</b>，程序里先确认再写。这一节按「DO0 = 1 夹爪闭合，0 张开」演示。</p>
+<h2>夹爪动作要留时间</h2>
+<p>发了闭合信号，夹爪需要几百毫秒才真正夹紧。马上抬起会把工件甩掉。发完信号用 <code>WaitMs(毫秒)</code> 等一等（第 19 章细讲），或者读夹爪的到位信号确认。</p>
+<pre><code>robot.SetDO(0, 1)    # 闭合
+robot.WaitMs(500)    # 等夹紧
+ret, di = robot.GetDI(0)   # 读到位信号
+print("DI0 =", di)</code></pre>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+# 约定：DO0 = 1 闭合，0 张开（现场以接线为准）
+robot.SetDO(0, 0)     # 先张开
+robot.WaitMs(300)
+print("夹爪已张开")
+
+robot.SetDO(0, 1)     # 闭合抓取
+robot.WaitMs(500)     # 等夹紧，别马上抬
+ret, di = robot.GetDI(0)
+print("到位信号 DI0 =", di, "错误码", ret)`,
+  quiz:{ type:"choice",
+    q:"ret, di = robot.GetDI(0) 里，di 是什么？",
+    options:["错误码","DI0 的电平，0 低电平 1 高电平","IO 编号","等待时间"],
+    answer:1,
+    explain:"查询类指令返回 (错误码, 结果)。GetDI 的结果是该路输入的电平 0 或 1。" },
+  task:{
+    prompt:`<p>按约定 DO0=1 闭合、0 张开。连接、切自动、上使能后：张开夹爪，等 300ms；闭合夹爪，等 500ms；读 DI0 并打印。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+
+# 切自动、上使能
+# 张开 -> 等300ms -> 闭合 -> 等500ms -> 读 DI0 打印
+`,
+    tests:[
+      {label:"先张开 SetDO(0, 0) 再闭合 SetDO(0, 1)", code:`[c[1] for c in _all("SetDO")] == [(0, 0), (0, 1)]`},
+      {label:"两次等待 300ms 和 500ms", code:`[c[1][0] for c in _all("WaitMs")] == [300, 500]`},
+      {label:"读了 DI0", code:`_args("GetDI") == (0,)`},
+      {label:"顺序：闭合在读 DI 之前", code:`_names().index("SetDO") < _names().index("GetDI")`},
+    ],
+    hints:["SetDO(0, 0) 张开，WaitMs(300)，SetDO(0, 1) 闭合，WaitMs(500)。","ret, di = robot.GetDI(0)，再 print(di)。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+robot.SetDO(0, 0)
+robot.WaitMs(300)
+robot.SetDO(0, 1)
+robot.WaitMs(500)
+ret, di = robot.GetDI(0)
+print("DI0 =", di)`
+  }
+},
+{
+  id:"18-2", title:"等待信号 WaitDI 与模拟量",
+  goal:"会用 WaitDI 等外部信号到位，知道模拟量 SetAO/GetAI 的百分比含义。",
+  body:`
+<h2>WaitDI：等信号来了再往下走</h2>
+<p>流水线上常见场景：工件到位传感器亮了，机械臂才能去抓。轮询 GetDI 也能做，但手册给了专门的等待指令：</p>
+<pre><code>robot.WaitDI(id, status, maxtime, opt)</code></pre>
+<table>
+<tr><th>参数</th><th>意思</th></tr>
+<tr><td><code>id</code></td><td>IO 编号 0~15（工具端用 WaitToolDI，0~1）</td></tr>
+<tr><td><code>status</code></td><td>等它变成 0 还是 1</td></tr>
+<tr><td><code>maxtime</code></td><td>最长等多久，单位<b>毫秒</b></td></tr>
+<tr><td><code>opt</code> 超时策略</td><td>0 程序停止并提示超时；1 忽略超时继续执行；2 一直等</td></tr>
+</table>
+<div class="tip warn"><b>opt=2 一直等要慎用：</b>传感器坏了程序就永远卡在这，看起来像死机。一般用 opt=0，超时报错（错误码 76），人能发现问题。</div>
+<h2>模拟量：连续变化的信号</h2>
+<p>数字量只有 0/1，模拟量是连续值，比如调气压、读传感器数值：</p>
+<table>
+<tr><th>指令</th><th>说明</th></tr>
+<tr><td><code>SetAO(id, value)</code></td><td>控制箱模拟量输出，id 0~1，value 是百分比 0~100</td></tr>
+<tr><td><code>GetAI(id)</code></td><td>读模拟量输入，返回 (错误码, 百分比)</td></tr>
+<tr><td><code>SetToolAO / GetToolAI</code></td><td>工具端模拟量，id 只有 0</td></tr>
+</table>
+<p>百分比对应实际信号：0~100% 对应电流 0~20mA 或电压 0~10V，具体哪种看硬件配置。比如 SetAO(0, 50) 就是输出一半量程。</p>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+# 等 DI1 变成 1（工件到位），最多等 5 秒，超时就停
+ret = robot.WaitDI(1, 1, 5000, 0)
+print("等到位信号，错误码", ret)
+
+# 模拟量：AO0 输出 50%，再读 AI0
+robot.SetAO(0, 50)
+ret, value = robot.GetAI(0)
+print("AI0 =", value, "%")`,
+  quiz:{ type:"choice",
+    q:"WaitDI(1, 1, 5000, 0) 超时后会怎样？",
+    options:["一直等下去","忽略超时，继续执行下一行","程序停止并提示超时，返回错误码 76","自动重试三次"],
+    answer:2,
+    explain:"opt=0 是超时停止并提示，错误码 76。opt=1 忽略继续，opt=2 一直等。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后：等 DI2 变成 1（最多 3000ms，超时停止），信号到后把 DO1 置 1 点亮指示灯，再把 AO0 输出设为 25%。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+
+# 切自动、上使能
+# WaitDI 等 DI2，SetDO 点灯，SetAO 输出 25%
+`,
+    tests:[
+      {label:"WaitDI 参数对：DI2、等 1、3000ms、超时停止", code:`_args("WaitDI") == (2, 1, 3000, 0)`},
+      {label:"信号到后才点灯（WaitDI 在 SetDO 前）", code:`_names().index("WaitDI") < _names().index("SetDO")`},
+      {label:"DO1 置 1", code:`_args("SetDO") == (1, 1)`},
+      {label:"AO0 输出 25%", code:`_args("SetAO") == (0, 25)`},
+    ],
+    hints:["robot.WaitDI(2, 1, 3000, 0)，注意 maxtime 单位是毫秒。","SetDO(1, 1)，SetAO(0, 25)。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+ret = robot.WaitDI(2, 1, 3000, 0)
+print("等信号错误码", ret)
+robot.SetDO(1, 1)
+robot.SetAO(0, 25)`
+  }
+},
+]},
+{ title:"坐标系与常用设置", part:3, lessons:[
+{
+  id:"19-1", title:"工具坐标系与工件坐标系",
+  goal:"搞清 tool 号和 user 号指什么，会用 SetToolCoord、SetWObjCoord 设置坐标系。",
+  body:`
+<p>运动指令里的 <code>tool</code> 和 <code>user</code> 一直传 0，这一节说清它们是什么。</p>
+<h2>工具坐标系（tool）</h2>
+<p>机械臂末端法兰上装了夹爪、焊枪等工具。真正干活的点（夹爪指尖）不在法兰中心，而是偏出去一段。工具坐标系就是<b>把坐标原点从法兰中心挪到工具尖端</b>，这样点位描述的是指尖位置，换工具只改工具坐标系，点位不用重教。</p>
+<pre><code># SetToolCoord(id, t_coord, type, install)
+# t_coord：工具中心点相对法兰中心的位姿 [x,y,z,rx,ry,rz]
+# type：0 工具坐标系，1 传感器坐标系；install：0 装在末端，1 装在外部
+robot.SetToolCoord(1, [0.0, 0.0, 120.0, 0.0, 0.0, 0.0], 0, 0)</code></pre>
+<p>上面表示 1 号工具的尖端在法兰正前方 120mm。t_coord 一般靠标定得到（手册有六点法、四点法：SetToolPoint 记点、ComputeTool 计算），标定完把结果存进某个工具号。</p>
+<h2>工件坐标系（user）</h2>
+<p>工件摆在桌上某个位置，点位相对工件描述更方便：工件挪了位置，只改工件坐标系。同样靠三点法标定（SetWObjCoordPoint 记点、ComputeWObjCoord 计算），或直接写入已知位姿：</p>
+<pre><code># SetWObjCoord(id, w_coord)：w_coord 是工件坐标系相对基坐标系的位姿
+robot.SetWObjCoord(1, [500.0, 0.0, 0.0, 0.0, 0.0, 0.0])</code></pre>
+<p>之后运动指令传 <code>tool=1, user=1</code>，desc_pos 就是相对 1 号工件、用 1 号工具尖端描述的位姿。工具号、工件号范围都是 0~14，0 号是默认（法兰中心、基坐标系）。</p>
+<div class="tip"><b>排错提醒：</b>点位对不上先查 tool/user 号传对没有。报错误码 37 是工具号错误，34 是工件号错误。</div>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+# 1 号工具：尖端在法兰前方 120mm
+robot.SetToolCoord(1, [0.0, 0.0, 120.0, 0.0, 0.0, 0.0], 0, 0)
+# 1 号工件：原点在基坐标系 x=500 处
+robot.SetWObjCoord(1, [500.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+# 相对 1 号工件、用 1 号工具尖端走直线
+pose = [0.0, 0.0, 200.0, 180.0, 0.0, 180.0]
+ret = robot.MoveL(pose, 1, 1, vel=20)
+print("MoveL 错误码", ret)`,
+  quiz:{ type:"choice",
+    q:"MoveL(pose, 1, 2) 里的 1 和 2 分别是什么？",
+    options:["速度和加速度","工具号 1、工件号 2","关节 1 和关节 2","重复次数和延时"],
+    answer:1,
+    explain:"运动指令第二、三个参数是工具号 tool 和工件号 user，范围 0~14，决定 pose 相对谁描述。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后：把 2 号工具设为尖端在法兰前方 100mm（type 0、install 0），2 号工件原点设在基坐标系 <code>[400, 100, 0, 0, 0, 0]</code>，然后用工具 2、工件 2 直线走到 <code>pose</code>。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+pose = [0.0, 0.0, 200.0, 180.0, 0.0, 180.0]
+
+# 切自动、上使能，设工具/工件坐标系，再 MoveL
+`,
+    tests:[
+      {label:"2 号工具坐标系设置正确", code:`_args("SetToolCoord") == (2, [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], 0, 0) or _args("SetToolCoord") == (2, [0, 0, 100, 0, 0, 0], 0, 0)`},
+      {label:"2 号工件坐标系设置正确", code:`_args("SetWObjCoord")[0] == 2 and _args("SetWObjCoord")[1][:3] == [400, 100, 0]`},
+      {label:"MoveL 用工具 2、工件 2", code:`_args("MoveL") == (pose, 2, 2)`},
+      {label:"先设坐标系再运动", code:`_names().index("SetToolCoord") < _names().index("MoveL")`},
+    ],
+    hints:["SetToolCoord(2, [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], 0, 0)。","SetWObjCoord(2, [400.0, 100.0, 0.0, 0.0, 0.0, 0.0])，MoveL(pose, 2, 2)。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+pose = [0.0, 0.0, 200.0, 180.0, 0.0, 180.0]
+
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.SetToolCoord(2, [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], 0, 0)
+robot.SetWObjCoord(2, [400.0, 100.0, 0.0, 0.0, 0.0, 0.0])
+robot.MoveL(pose, 2, 2, vel=20)`
+  }
+},
+{
+  id:"19-2", title:"全局速度、负载与等待",
+  goal:"会用 SetSpeed 限全局速度、SetLoadWeight 设负载、WaitMs 等待。",
+  body:`
+<table>
+<tr><th>指令</th><th>作用</th><th>注意</th></tr>
+<tr><td><code>SetSpeed(vel)</code></td><td>全局速度百分比 0~100</td><td>所有运动都受它限制，调试先设低</td></tr>
+<tr><td><code>SetLoadWeight(weight)</code></td><td>末端负载重量，单位 kg</td><td>夹爪+工件的总重</td></tr>
+<tr><td><code>SetLoadCoord(x, y, z)</code></td><td>负载质心坐标，单位 mm</td><td>相对法兰中心</td></tr>
+<tr><td><code>WaitMs(t_ms)</code></td><td>等待指定毫秒</td><td>夹爪动作、信号稳定都要等</td></tr>
+</table>
+<h2>速度有三层</h2>
+<p>单条指令的 <code>vel</code>、缩放 <code>ovl</code>、全局 <code>SetSpeed</code> 叠加生效。调试新程序的稳妥做法：<b>先 SetSpeed(20~30) 全局压住</b>，确认轨迹没问题再逐步提速。生产节拍不够再调，别一开始就拉满。</p>
+<h2>负载必须设对</h2>
+<div class="tip warn"><b>手册原话：</b>错误的负载重量、质心或安装方式设置，可能导致拖动模式下机器人失控。换了夹爪、抓了重工件，都要更新负载。安装方式用 SetRobotInstallPos 设置（0 平装、1 侧装、2 挂装），装机时设一次。</div>
+<p>抓起工件前后负载变了，严谨的程序会在抓取后更新 SetLoadWeight，放下后改回来。先养成意识，具体数值按现场称量。</p>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+robot.SetSpeed(30)          # 全局速度压到 30%，调试先低速
+robot.SetLoadWeight(1.5)    # 夹爪+工件共 1.5kg
+robot.SetLoadCoord(0.0, 0.0, 80.0)
+
+home = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+robot.MoveJ(home, 0, 0, vel=50)   # 指令写 50，全局 30 仍然生效
+robot.WaitMs(1000)                # 停 1 秒
+print("到位")`,
+  quiz:{ type:"choice",
+    q:"换了个更重的夹爪，程序里必须更新什么？",
+    options:["什么都不用改","SetLoadWeight（和质心），否则拖动模式可能失控","只改 SetSpeed","只改工具号"],
+    answer:1,
+    explain:"负载重量和质心设错，拖动模式下机器人可能失控。换夹爪、抓重件都要更新。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后：全局速度设 25%，负载设 2.0kg，然后 <code>MoveJ</code> 回 <code>home</code>，到位后等 800ms 并打印「到位」。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+home = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+
+# 切自动、上使能，SetSpeed、SetLoadWeight、MoveJ、WaitMs
+`,
+    tests:[
+      {label:"全局速度 25%", code:`_args("SetSpeed") == (25,)`},
+      {label:"负载 2.0kg", code:`_args("SetLoadWeight") == (2.0,) or _args("SetLoadWeight") == (2,)`},
+      {label:"先限速设负载，再运动", code:`_names().index("SetSpeed") < _names().index("MoveJ") and _names().index("SetLoadWeight") < _names().index("MoveJ")`},
+      {label:"到位后等 800ms", code:`_args("WaitMs") == (800,) and _names().index("MoveJ") < _names().index("WaitMs")`},
+      {label:"输出里有「到位」", stdout:"到位"},
+    ],
+    hints:["SetSpeed(25)，SetLoadWeight(2.0)，都在 MoveJ 之前。","MoveJ(home, 0, 0) 后 WaitMs(800)，print(\"到位\")。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+home = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.SetSpeed(25)
+robot.SetLoadWeight(2.0)
+robot.MoveJ(home, 0, 0, vel=20)
+robot.WaitMs(800)
+print("到位")`
+  }
+},
+]},
+{ title:"状态查询与安全", part:3, lessons:[
+{
+  id:"20-1", title:"查询当前位置与正逆运动学",
+  goal:"会读当前关节位置和工具位姿，理解正解、逆解各是干什么的。",
+  body:`
+<h2>先看机器人现在在哪</h2>
+<table>
+<tr><th>指令</th><th>返回</th></tr>
+<tr><td><code>GetActualJointPosDegree()</code></td><td>(错误码, [j1..j6]) 当前关节角，度</td></tr>
+<tr><td><code>GetActualTCPPose()</code></td><td>(错误码, [x,y,z,rx,ry,rz]) 当前工具位姿</td></tr>
+<tr><td><code>GetActualTCPNum()</code> / <code>GetActualWObjNum()</code></td><td>当前工具号 / 工件号</td></tr>
+</table>
+<p>记点位的标准动作：拖动示教把机械臂掰到位置，读一次关节角和位姿，抄进程序。调试时打印当前位置，也是判断「程序以为在哪、实际在哪」的第一手信息。</p>
+<h2>正解与逆解</h2>
+<table>
+<tr><th></th><th>输入</th><th>输出</th><th>指令</th></tr>
+<tr><td><b>正运动学（正解）</b></td><td>关节位置</td><td>工具位姿</td><td><code>GetForwardKin(joint_pos)</code></td></tr>
+<tr><td><b>逆运动学（逆解）</b></td><td>工具位姿</td><td>关节位置</td><td><code>GetInverseKin(type, desc_pos, config)</code></td></tr>
+</table>
+<p>逆解的 <code>type</code>：0 绝对位姿（基坐标系）、1 相对位姿（基坐标系）、2 相对位姿（工具坐标系）；<code>config</code> 是关节配置，-1 表示参考当前关节位置求解。同一个位姿可能有多种关节姿势（肘上/肘下），config 就是选哪种。</p>
+<p>位姿够不着或姿势奇异时逆解会失败（错误码 28、38、112）。发运动指令前不放心，可以先用 <code>GetInverseKinHasSolution(type, desc_pos, joint_pos_ref)</code> 问一句有没有解。</p>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+ret, joint = robot.GetActualJointPosDegree()
+print("当前关节位置", joint)
+ret, tcp = robot.GetActualTCPPose()
+print("当前工具位姿", tcp)
+
+# 正解：关节 -> 位姿
+ret, pose = robot.GetForwardKin(joint)
+print("正解位姿", pose)
+# 逆解：位姿 -> 关节（type=0 绝对位姿，config=-1 参考当前位置）
+ret, joints = robot.GetInverseKin(0, tcp, -1)
+print("逆解关节", joints)`,
+  quiz:{ type:"choice",
+    q:"已知目标位姿 [x,y,z,rx,ry,rz]，想算出六个关节角，用哪个？",
+    options:["GetForwardKin","GetInverseKin","GetActualTCPPose","MoveCart"],
+    answer:1,
+    explain:"位姿求关节是逆运动学 GetInverseKin。关节求位姿是正解 GetForwardKin。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后：读当前关节位置存进 <code>joint</code> 并打印，读当前工具位姿存进 <code>tcp</code> 并打印，再对 tcp 做一次逆解（type=0，config=-1），结果存进 <code>joints</code> 并打印。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+
+# 切自动、上使能
+# 读关节位置、工具位姿，再逆解
+`,
+    tests:[
+      {label:"读了当前关节位置", code:`"GetActualJointPosDegree" in _names() and len(joint) == 6`},
+      {label:"读了当前工具位姿", code:`"GetActualTCPPose" in _names() and len(tcp) == 6`},
+      {label:"逆解参数对：type=0、位姿 tcp、config=-1", code:`_args("GetInverseKin") == (0, tcp, -1)`},
+      {label:"逆解结果 joints 是 6 个关节角", code:`len(joints) == 6`},
+    ],
+    hints:["ret, joint = robot.GetActualJointPosDegree()，位姿同理。","ret, joints = robot.GetInverseKin(0, tcp, -1)。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+ret, joint = robot.GetActualJointPosDegree()
+print("当前关节位置", joint)
+ret, tcp = robot.GetActualTCPPose()
+print("当前工具位姿", tcp)
+ret, joints = robot.GetInverseKin(0, tcp, -1)
+print("逆解关节", joints)`
+  }
+},
+{
+  id:"20-2", title:"碰撞保护、清错与终止运动",
+  goal:"会设碰撞等级和碰撞后策略，知道 ResetAllError 和 StopMotion 的适用条件。",
+  body:`
+<h2>碰撞检测</h2>
+<pre><code># SetAnticollision(mode, level, config)
+# mode：0 按等级，1 按百分比；level：六个关节的碰撞阈值
+# config：0 不更新配置文件，1 更新
+robot.SetAnticollision(0, [3, 3, 3, 3, 3, 3], 0)
+# SetCollisionStrategy(strategy)：0 报错暂停，1 继续运行
+robot.SetCollisionStrategy(0)</code></pre>
+<p>阈值设太灵敏会误报停机，太迟钝撞了没反应，按现场调试。碰撞后策略一般用 0 报错暂停，人确认没事再恢复；继续运行只适合确认过不会出事的场合。</p>
+<h2>清错与终止</h2>
+<table>
+<tr><th>指令</th><th>作用</th><th>限制</th></tr>
+<tr><td><code>ResetAllError()</code></td><td>清除错误状态</td><td>只能清可复位的错误；不可复位故障（错误码 30）要断电重启控制箱</td></tr>
+<tr><td><code>StopMotion()</code></td><td>终止当前运动</td><td>运动指令须是非阻塞的（blendT/blendR 给了平滑值），阻塞运动停不下来</td></tr>
+<tr><td><code>SetLimitPositive(p_limit)</code> / <code>SetLimitNegative(n_limit)</code></td><td>六个关节的正/负限位</td><td>防止关节转到危险范围</td></tr>
+</table>
+<div class="tip warn"><b>报错先看示教器：</b>程序里拿到错误码只是一半信息，示教器界面上的故障提示往往更具体。查手册错误码表、看示教器、再决定清错还是重启，别一报错就无脑 ResetAllError 循环重试。</div>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+# 碰撞等级：六个关节都设 3，不更新配置文件
+ret = robot.SetAnticollision(0, [3, 3, 3, 3, 3, 3], 0)
+print("设碰撞等级，错误码", ret)
+# 碰撞后报错暂停
+robot.SetCollisionStrategy(0)
+
+# 清除可复位错误
+ret = robot.ResetAllError()
+print("清错，错误码", ret)
+
+# 终止运动（对非阻塞运动有效）
+robot.StopMotion()`,
+  quiz:{ type:"choice",
+    q:"关于 StopMotion()，下面哪句对？",
+    options:["任何时候都能停下正在走的运动","只对非阻塞运动有效，阻塞运动停不下来","等同于按急停","会同时下使能"],
+    answer:1,
+    explain:"手册注明：使用终止运动需运动指令为非阻塞状态。blendT/blendR=-1 的阻塞运动发出去就等它走完。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后：碰撞等级六个关节都设 4（mode=0，config=0），碰撞后策略设为报错暂停，最后清除一次错误状态。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+
+# 切自动、上使能
+# SetAnticollision、SetCollisionStrategy、ResetAllError
+`,
+    tests:[
+      {label:"碰撞等级设置正确", code:`_args("SetAnticollision") == (0, [4, 4, 4, 4, 4, 4], 0)`},
+      {label:"碰撞后报错暂停", code:`_args("SetCollisionStrategy") == (0,)`},
+      {label:"清除了错误状态", code:`"ResetAllError" in _names()`},
+    ],
+    hints:["SetAnticollision(0, [4, 4, 4, 4, 4, 4], 0)，level 是六个数的列表。","SetCollisionStrategy(0) 是报错暂停，1 是继续运行。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+
+robot.SetAnticollision(0, [4, 4, 4, 4, 4, 4], 0)
+robot.SetCollisionStrategy(0)
+robot.ResetAllError()`
+  }
+},
+]},
+{ title:"完整案例：搬运", part:3, lessons:[
+{
+  id:"21-1", title:"搬运流程拆解：点位怎么定",
+  goal:"把搬运拆成安全点、上方点、抓取点，理解为什么每步先到上方。",
+  body:`
+<p>前面指令都学过了，这一章拼一个完整搬运：从 A 处抓工件，放到 B 处。先拆流程、定点位，下一节写完整程序。</p>
+<h2>四个关键点</h2>
+<table>
+<tr><th>点位</th><th>类型</th><th>作用</th></tr>
+<tr><td><code>home</code> 安全点</td><td>关节位置</td><td>开机、结束都回这里，姿势收拢不挡路</td></tr>
+<tr><td><code>pick_above</code> 抓取上方</td><td>笛卡尔位姿</td><td>抓取点正上方 100mm 左右，空中转移到这里</td></tr>
+<tr><td><code>pick</code> 抓取点</td><td>笛卡尔位姿</td><td>夹爪正好包住工件的位置</td></tr>
+<tr><td><code>place_above</code> / <code>place</code></td><td>笛卡尔位姿</td><td>放置上方和放置点，同理</td></tr>
+</table>
+<h2>为什么必须有上方点</h2>
+<p>直接从空中斜着冲到抓取点，路径不可控，容易扫到料框、夹具。规矩是：<b>空中转移（MoveJ/MoveCart）只到上方点，最后一段垂直下降用 MoveL，抓完垂直抬回上方点</b>，再转移。下降和抬起走直线，进出方向干净。</p>
+<pre><code>pick_above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick       = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]  # 只改 z，低 100mm</code></pre>
+<p>上方点和抓取点只差 z 高度，姿态不变，下降就是纯垂直。点位数值是示例，现场用拖动示教记真实点位替换。</p>
+<h2>完整顺序</h2>
+<p>连接 → 切自动 → 上使能 → 限速 → 回安全点 → 到抓取上方 → 张开夹爪 → 下降 → 闭合 → 等夹紧 → 抬起 → 到放置上方 → 下降 → 张开 → 等松开 → 抬起 → 回安全点。每步查错误码。</p>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.SetSpeed(30)
+
+pick_above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick       = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]
+
+robot.MoveCart(pick_above, 0, 0, vel=30)  # 空中转移到上方
+robot.SetDO(0, 0)                          # 张开夹爪
+robot.WaitMs(300)
+robot.MoveL(pick, 0, 0, vel=15)            # 垂直下降（慢）
+robot.SetDO(0, 1)                          # 闭合
+robot.WaitMs(500)                          # 等夹紧
+robot.MoveL(pick_above, 0, 0, vel=15)      # 垂直抬起
+print("抓取完成")`,
+  quiz:{ type:"choice",
+    q:"为什么抓取前要先到上方点，再垂直下降？",
+    options:["为了好看","空中路径不可控，先到上方再直线下降，进出方向干净不扫到东西","MoveL 只能走垂直方向","省电"],
+    answer:1,
+    explain:"转移和接近分开：空中到上方点，最后一段 MoveL 垂直下降，抓完垂直抬起，避免斜着冲撞料框夹具。" },
+  task:{
+    prompt:`<p>连接、切自动、上使能后完成抓取段：<code>MoveCart</code> 到 <code>pick_above</code>，张开夹爪（DO0=0）等 300ms，<code>MoveL</code> 下降到 <code>pick</code>（vel=15），闭合夹爪等 500ms，<code>MoveL</code> 抬回 <code>pick_above</code>。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+pick_above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick       = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]
+
+# 切自动、上使能，然后按顺序写抓取段
+`,
+    tests:[
+      {label:"先到上方点再下降", code:`_names().index("MoveCart") < _names().index("MoveL")`},
+      {label:"MoveL 顺序：下降到 pick，再抬回 pick_above", code:`[c[1][0] for c in _all("MoveL")] == [pick, pick_above]`},
+      {label:"下降速度 vel=15", code:`_all("MoveL")[0][2]["vel"] == 15`},
+      {label:"夹爪先张开后闭合", code:`[c[1] for c in _all("SetDO")] == [(0, 0), (0, 1)]`},
+      {label:"闭合发生在下降之后、抬起之前", code:`_names().index("MoveL") < len(_names()) - 1 - _names()[::-1].index("SetDO") < len(_names()) - 1 - _names()[::-1].index("MoveL")`},
+    ],
+    hints:["顺序：MoveCart 上方 → SetDO(0,0) → WaitMs(300) → MoveL 下降 → SetDO(0,1) → WaitMs(500) → MoveL 抬起。","下降和抬起都用 MoveL，vel=15。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+pick_above = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick       = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]
+
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.MoveCart(pick_above, 0, 0, vel=30)
+robot.SetDO(0, 0)
+robot.WaitMs(300)
+robot.MoveL(pick, 0, 0, vel=15)
+robot.SetDO(0, 1)
+robot.WaitMs(500)
+robot.MoveL(pick_above, 0, 0, vel=15)`
+  }
+},
+{
+  id:"21-2", title:"完整搬运程序：从抓到放",
+  goal:"把连接、限速、抓取、放置、回安全点拼成一个带错误码检查的完整程序。",
+  body:`
+<p>最后一节，把所有东西拼起来。完整程序的骨架：</p>
+<ul>
+<li><b>开头</b>：连接、切自动、上使能、SetSpeed 限速、回安全点。</li>
+<li><b>中间</b>：抓取段和放置段，都是「上方 → 下降 → 夹爪 → 等待 → 抬起」。</li>
+<li><b>结尾</b>：回安全点，打印完成。</li>
+<li><b>全程</b>：关键指令用 check 查错误码，失败就停。</li>
+</ul>
+<p>示例里把 check 做成「失败直接抛错停下」，避免错误状态下继续发指令。真机上点位换成现场示教的真实值，夹爪信号按接线改，速度确认轨迹安全后再提。</p>
+<div class="tip warn"><b>上真机前检查单：</b>工作空间无干涉、点位是现场真实值、夹爪开合方向确认过、负载设对、全局速度先低速、手边有急停。五项都过，再按运行。</div>`,
+  example:`robot = Robot.RPC('192.168.58.2')
+
+def check(ret, what):
+    if ret != 0:
+        raise Exception(what + " 失败，错误码 " + str(ret))
+    print(what, "成功")
+
+home        = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+pick_above  = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick        = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]
+place_above = [400.0, 300.0, 350.0, 180.0, 0.0, 180.0]
+place       = [400.0, 300.0, 250.0, 180.0, 0.0, 180.0]
+
+check(robot.Mode(0), "切自动模式")
+check(robot.RobotEnable(1), "上使能")
+robot.SetSpeed(30)
+check(robot.MoveJ(home, 0, 0, vel=20), "回安全点")
+
+# 抓取
+check(robot.MoveCart(pick_above, 0, 0, vel=30), "到抓取上方")
+robot.SetDO(0, 0)
+robot.WaitMs(300)
+check(robot.MoveL(pick, 0, 0, vel=15), "下降抓取")
+robot.SetDO(0, 1)
+robot.WaitMs(500)
+check(robot.MoveL(pick_above, 0, 0, vel=15), "抬起")
+
+# 放置
+check(robot.MoveCart(place_above, 0, 0, vel=30), "到放置上方")
+check(robot.MoveL(place, 0, 0, vel=15), "下降放置")
+robot.SetDO(0, 0)
+robot.WaitMs(300)
+check(robot.MoveL(place_above, 0, 0, vel=15), "抬起离开")
+
+check(robot.MoveJ(home, 0, 0, vel=20), "回安全点")
+print("搬运完成")`,
+  quiz:{ type:"choice",
+    q:"完整程序里 check 失败时抛错停下，而不是继续往下发指令，为什么？",
+    options:["抛错比较快","某步失败后状态不可靠，继续发指令可能撞机或动作错乱","为了少写代码","手册要求必须抛错"],
+    answer:1,
+    explain:"使能、运动等关键步失败后，机器人状态和程序预期不一致，继续发指令危险。停下来查错误码。" },
+  task:{
+    prompt:`<p>点位已给好。写完整搬运：切自动、上使能、全局速度 30%、MoveJ 回安全点；抓取段（上方→张开等 300ms→下降 vel=15→闭合等 500ms→抬起）；放置段（上方→下降→张开等 300ms→抬起）；最后 MoveJ 回安全点，打印「搬运完成」。</p>`,
+    starter:`robot = Robot.RPC('192.168.58.2')
+home        = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+pick_above  = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick        = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]
+place_above = [400.0, 300.0, 350.0, 180.0, 0.0, 180.0]
+place       = [400.0, 300.0, 250.0, 180.0, 0.0, 180.0]
+
+# 按顺序写完整流程
+`,
+    tests:[
+      {label:"全局速度 30% 且在运动之前", code:`_args("SetSpeed") == (30,) and _names().index("SetSpeed") < _names().index("MoveJ")`},
+      {label:"开头和结尾都回安全点", code:`[c[1][0] for c in _all("MoveJ")] == [home, home]`},
+      {label:"MoveL 顺序：抓取下降、抬起、放置下降、抬起", code:`[c[1][0] for c in _all("MoveL")] == [pick, pick_above, place, place_above]`},
+      {label:"夹爪顺序：张开、闭合、张开", code:`[c[1] for c in _all("SetDO")] == [(0, 0), (0, 1), (0, 0)]`},
+      {label:"空中转移到两个上方点", code:`[c[1][0] for c in _all("MoveCart")] == [pick_above, place_above]`},
+      {label:"输出里有「搬运完成」", stdout:"搬运完成"},
+    ],
+    hints:["照示例的顺序写：开头四步、抓取五步、放置四步、回安全点。","下降/抬起用 MoveL vel=15，空中转移用 MoveCart。"],
+    answer:`robot = Robot.RPC('192.168.58.2')
+home        = [0.0, -90.0, 90.0, 0.0, 90.0, 0.0]
+pick_above  = [400.0, 0.0, 350.0, 180.0, 0.0, 180.0]
+pick        = [400.0, 0.0, 250.0, 180.0, 0.0, 180.0]
+place_above = [400.0, 300.0, 350.0, 180.0, 0.0, 180.0]
+place       = [400.0, 300.0, 250.0, 180.0, 0.0, 180.0]
+
+robot.Mode(0)
+robot.RobotEnable(1)
+robot.SetSpeed(30)
+robot.MoveJ(home, 0, 0, vel=20)
+
+robot.MoveCart(pick_above, 0, 0, vel=30)
+robot.SetDO(0, 0)
+robot.WaitMs(300)
+robot.MoveL(pick, 0, 0, vel=15)
+robot.SetDO(0, 1)
+robot.WaitMs(500)
+robot.MoveL(pick_above, 0, 0, vel=15)
+
+robot.MoveCart(place_above, 0, 0, vel=30)
+robot.MoveL(place, 0, 0, vel=15)
+robot.SetDO(0, 0)
+robot.WaitMs(300)
+robot.MoveL(place_above, 0, 0, vel=15)
+
+robot.MoveJ(home, 0, 0, vel=20)
+print("搬运完成")`
+  }
+},
+]},
+);
+
+
 const LESSONS = [];
 CHAPTERS.forEach((ch, ci) => ch.lessons.forEach(les => LESSONS.push({ ...les, chapter: ch.title, chapterIdx: ci })));
 
@@ -3864,7 +4870,7 @@ function snapshot(){
   return {
     v: 1,
     p2: 3,
-    layout: 35,
+    layout: 47,
     idx: state.idx,
     idxId: LESSONS[state.idx] ? LESSONS[state.idx].id : null,
     editorTab: state.editorTab,
@@ -3892,7 +4898,7 @@ function applySnapshot(s){
   state.idx = Number.isInteger(s.idx) ? Math.max(0, Math.min(s.idx, LESSONS.length - 1)) : 0;
   if (typeof s.idxId === "string" && ids.has(s.idxId)){
     state.idx = LESSONS.findIndex(l => l.id === s.idxId);
-  } else if (s.layout !== 35 && s.layout !== 37 && Number.isInteger(s.idx)){
+  } else if (s.layout !== 35 && s.layout !== 37 && s.layout !== 47 && Number.isInteger(s.idx)){
     /* 更旧版（没有 6-3、9-3）存的位置：按旧顺序找到那一节，再换算到新位置，
        新增的两节不会把人顶到别的节去。已完成记录本来就按 id 存，不受影响。
        layout 37 的旧位置与新版同序，上面 clamp 已处理，存到已删的末章时落到最后一节。 */
@@ -3989,8 +4995,10 @@ function renderTOC(){
     if (part !== currentPart){
       currentPart = part;
       const ph = document.createElement("div");
-      ph.className = "partTitle";
-      ph.textContent = part === 1 ? "第一部分 · 基础篇" : "第二部分 · 算法实战篇（TSP + FJSP）";
+      ph.className = "partTitle" + (part === 3 ? " p3" : "");
+      ph.textContent = part === 1 ? "第一部分 · 基础篇"
+        : part === 2 ? "第二部分 · 算法实战篇（TSP + FJSP）"
+        : "第三部分 · 机械臂篇（Fairino）";
       toc.appendChild(ph);
     }
     const h = document.createElement("div");
@@ -4064,7 +5072,9 @@ function initStepDemo(){
 function renderLesson(){
   const les = cur();
   $("crumb").innerHTML = "第 " + (les.chapterIdx + 1) + " 章 · " + esc(les.chapter) + "　<b>" + esc(les.title) + "</b>";
-  const partLabel = CHAPTERS[les.chapterIdx].part === 2 ? "第二部分 · 算法实战篇 · " : "第一部分 · 基础篇 · ";
+  const partNum = CHAPTERS[les.chapterIdx].part || 1;
+  const partLabel = partNum === 3 ? "第三部分 · 机械臂篇 · "
+    : partNum === 2 ? "第二部分 · 算法实战篇 · " : "第一部分 · 基础篇 · ";
   $("lessonKicker").textContent = partLabel + "第 " + (les.chapterIdx + 1) + " 章 · " + les.chapter + "（" + (state.idx + 1) + " / " + LESSONS.length + "）";
   $("lessonTitle").textContent = les.title;
   $("lessonGoal").innerHTML = "<b>目标：</b>" + les.goal;
@@ -4152,8 +5162,10 @@ function renderQuiz(){
 /* ================= 编辑器 ================= */
 function renderEditorHead(){
   const head = $("editorHead");
+  const isArm = (CHAPTERS[cur().chapterIdx].part || 1) === 3;
   if (state.editorTab === "example"){
-    head.innerHTML = "<b>示例</b>：运行看结果，可改。改坏了点「重置代码」。";
+    head.innerHTML = "<b>示例</b>：运行看结果，可改。改坏了点「重置代码」。" +
+      (isArm ? "机械臂篇用站内模拟机器人运行，真机上加一行 <code>from fairino import Robot</code>。" : "");
   } else if (state.editorTab === "exercise"){
     head.innerHTML = "<b>编程题</b>：" + cur().task.prompt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   } else {
@@ -4499,6 +5511,9 @@ const ERROR_TIPS = [
   ["EOFError", "本站暂不支持 input() 输入。先把要用的值直接赋给变量，比如 name = \"小明\"，效果一样能练。"],
 ];
 function friendlyError(result){
+  if ((result.errorMessage || "").includes("fairino")){
+    return { name: "ImportError", tip: "站内是模拟机器人，不用写 from fairino import Robot，删掉这一行就能运行。到真机上再加回来。" };
+  }
   for (const [name, tip] of ERROR_TIPS){
     if (result.errorType === name) return { name, tip };
   }
@@ -4655,6 +5670,13 @@ function renderPlots(plots){
   box.style.display = html ? "" : "none";
 }
 
+/* 机械臂篇：运行前自动加模拟机器人，学员代码和真机写法一致 */
+function codeToRun(){
+  const isArm = (CHAPTERS[cur().chapterIdx].part || 1) === 3;
+  return isArm && state.editorTab !== "playground"
+    ? ROBOT_SIM + "\n" + editor.value : editor.value;
+}
+
 async function doRun(){
   if (state.running || engine.state !== "ready") return;
   state.running = true;
@@ -4664,7 +5686,7 @@ async function doRun(){
   checkBtn.disabled = true;
   showOutput('<span class="placeholder">正在运行…</span>');
   try {
-    const result = await executePython(editor.value, null);
+    const result = await executePython(codeToRun(), null);
     const extracted = extractPlots(result.stdout);
     renderPlots(extracted.plots);
     if (result.timeout){
@@ -4692,7 +5714,7 @@ async function doCheck(){
   showOutput('<span class="placeholder">正在运行你的代码并逐项测试…</span>');
   try {
     const les = cur();
-    const result = await executePython(editor.value, les.task.tests);
+    const result = await executePython(codeToRun(), les.task.tests);
     if (result.timeout){
       showOutput(timeoutHtml(), "✗ 运行超时");
       return;
