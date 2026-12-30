@@ -360,7 +360,7 @@
   <aside id="sidebar" aria-label="课程目录">
     <div class="brand">
       <div class="mark">Py</div>
-      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 16 章 42 节</small></div>
+      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 15 章 39 节</small></div>
     </div>
     <nav id="toc"></nav>
     <p class="sideFoot">代码直接在浏览器里运行，不用装软件。</p>
@@ -2115,7 +2115,7 @@ print(total, average, good_days)`
             mark = "✓" if item["done"] else "○"
             print(f"{mark} {i + 1}. {item['text']}")</code></pre>
 <p>内部用列表装字典存每条待办，对外提供 add / finish / show 三个方法。使用者不用关心内部怎么存的——这种"藏起细节、只露接口"的思想，叫<b>封装</b>，是写大程序的基本功。</p>
-<div class="tip"><b>学完基础篇往哪走？</b>紧接着就是第二部分「算法实战篇」：第 11 章先看总览、补写算法要用的 Python 写法，第 12、13 章用旅行商问题（TSP）一步步拼出遗传算法，第 14、15 章换成柔性作业车间（FJSP）和 MK 算例，第 16 章再用同一个遗传算法骨架求三维函数的极值。想往其他方向走也可以：数据分析学 pandas、做网站学 Flask、自动化办公学 openpyxl，基础打牢了学什么都快。</div>
+<div class="tip"><b>学完基础篇往哪走？</b>紧接着就是第二部分「算法实战篇」：第 11 章先看总览、补写算法要用的 Python 写法，第 12、13 章用旅行商问题（TSP）一步步拼出遗传算法，第 14、15 章换成柔性作业车间（FJSP）和 MK 算例。想往其他方向走也可以：数据分析学 pandas、做网站学 Flask、自动化办公学 openpyxl，基础打牢了学什么都快。</div>
 <p>恭喜你走到基础篇的最后一节。做完下面的编程题，第一部分就完成了，目录里往下翻就是算法实战篇。示例代码可以改着玩：试试给它加一个"删除待办"的方法。</p>`,
   example:`class TodoList:
     def __init__(self):
@@ -2195,10 +2195,9 @@ print(cart.total())`
 ]}
 );
 
-/* 第二部分：算法实战篇。先补工具，再 TSP、FJSP，最后三维函数求极值。
+/* 第二部分：算法实战篇。先补工具，再 TSP、FJSP。
    eil51 最优 426、berlin52 最优 7542（TSPLIB，EUC_2D 取整）；
-   MK01 最优 40、MK02 最优 26（Brandimarte）；
-   Rastrigin 函数全局最小 0，在原点。
+   MK01 最优 40、MK02 最优 26（Brandimarte）。
    代码跨节累积：前面写过的函数，后面原样接着用。 */
 /* 算例文件原文：12-1 下载按钮用它生成 txt；每次运行前也预置进引擎的
    虚拟文件系统，这样示例里 open("eil51.txt") 读到的和下载的是同一份。
@@ -2620,75 +2619,14 @@ const TSP_ALL = PARSE_TSP_FN + "\n" + BUILD_DIST_FN + "\n" + TOUR_LENGTH_FN + "\
   TSP_MUTATE_FNS + "\n" + RUN_TSP_FN;
 const FJSP_ALL = PARSE_MK_FN + "\n" + DECODE_FN + "\n" + SHUFFLED_FN + "\n" +
   TOURNAMENT_FN + "\n" + FJSP_INIT_FNS + "\n" + FJSP_OP_FNS + "\n" + RUN_FJSP_FN;
-const RASTRIGIN_FN = `LOW = -5.12
-HIGH = 5.12
-
-def rastrigin(p):
-    # p 是 [x, y, z] 这样的列表，几个变量就写几个数
-    total = 10 * len(p)
-    for v in p:
-        total += v * v - 10 * math.cos(2 * math.pi * v)
-    return total
-`;
-const CONT_OP_FNS = `def clip(v):
-    # 超过 HIGH 拉回 HIGH，低于 LOW 拉回 LOW
-    return max(LOW, min(HIGH, v))
-
-def random_point(dim=3):
-    return [random.uniform(LOW, HIGH) for _ in range(dim)]
-
-def crossover_real(p1, p2, alpha):
-    # 每个坐标都按 alpha 的比例在两个父代之间取
-    return [alpha * p1[i] + (1 - alpha) * p2[i]
-            for i in range(len(p1))]
-
-def mutate_real(p, deltas):
-    # deltas 是每个坐标加多少，加完用 clip 拉回范围
-    return [clip(p[i] + deltas[i]) for i in range(len(p))]
-`;
-const RUN_CONT_FN = `def run_ga(dim=3, pop_size=60, gens=200, seed=1):
-    random.seed(seed)
-    pop = [random_point(dim) for _ in range(pop_size)]
-    best = None
-    best_fit = None
-    history = []
-    for gen in range(gens + 1):
-        fits = [rastrigin(p) for p in pop]
-        order = sorted(range(pop_size), key=lambda i: fits[i])
-        pop = [pop[i] for i in order]
-        fits = [fits[i] for i in order]
-        if best_fit is None or fits[0] < best_fit:
-            best, best_fit = pop[0][:], fits[0]
-        history.append(best_fit)
-        if gen == gens:
-            break
-        new_pop = [best[:]]
-        while len(new_pop) < pop_size:
-            cand1 = [random.randint(0, pop_size - 1) for _ in range(3)]
-            cand2 = [random.randint(0, pop_size - 1) for _ in range(3)]
-            p1 = tournament(pop, fits, cand1)
-            p2 = tournament(pop, fits, cand2)
-            if random.random() < 0.9:
-                child = crossover_real(p1, p2, random.random())
-            else:
-                child = p1[:]
-            deltas = [random.uniform(-1, 1) if random.random() < 0.3 else 0
-                      for _ in range(dim)]
-            child = mutate_real(child, deltas)
-            new_pop.append(child)
-        pop = new_pop
-    return best, best_fit, history, pop
-`;
-const CONT_ALL = RASTRIGIN_FN + "\n" + CONT_OP_FNS + "\n" + TOURNAMENT_FN +
-  "\n" + RUN_CONT_FN;
 
 CHAPTERS.push(
 { title:"总览", part:2, lessons:[
 {
-  id:"11-0", title:"总览：借 TSP、FJSP 和三维极值学算法",
+  id:"11-0", title:"总览：借 TSP、FJSP 学算法",
   goal:"看清实战篇的完整链条：读数据 → 编码 → 初始化 → 评价 → 选择/交叉/变异 → 迭代 → 可视化，并分清 TSP 和 FJSP 差在哪。",
   body:`
-<p>实战篇用三个问题学算法：先 TSP（旅行商问题），再 FJSP（柔性作业车间调度），最后用遗传算法求一个三维函数的极小值。目的不是背这三个题，而是借它们把写一个算法的完整链条走三遍。以后遇到新问题，链条还是这一条，只是每一环换内容。</p>
+<p>实战篇用两个问题学算法：先 TSP（旅行商问题），再 FJSP（柔性作业车间调度）。目的不是背这两个题，而是借它们把写一个算法的完整链条走两遍。以后遇到新问题，链条还是这一条，只是每一环换内容。</p>
 <h2>一条链，七步</h2>
 <table>
 <tr><th>步骤</th><th>做什么</th><th>在 TSP 里</th><th>在 FJSP 里</th></tr>
@@ -2701,7 +2639,6 @@ CHAPTERS.push(
 <tr><td><b>7 可视化</b></td><td>把结果画出来，看对不对、好不好</td><td>路径图 + 收敛曲线</td><td>甘特图 + 收敛曲线</td></tr>
 </table>
 <p>注意第 5 步的"必须仍然合法"：编码有规矩（比如 TSP 每个城市只能出现一次），交叉、变异的设计一大半是在守规矩。看不懂某个算子为什么这样写时，先想它在守哪条规矩。</p>
-<p>第 16 章三维极值也是同一条链，只是每一环更简单：没有算例文件，函数公式就是数据；编码是 <code>[x, y, z]</code> 三个小数，不用解码，直接代入公式评价；交叉是两个父代按比例混合，变异是加一个小扰动再拉回范围。前两个问题变量是整数顺序，这一个变量是小数。骨架不变，零件换掉，正好检验这条链是不是真学会了。</p>
 <h2>TSP 和 FJSP 差在哪：调度多出来的约束</h2>
 <table>
 <tr><th></th><th>TSP</th><th>FJSP</th></tr>
@@ -2712,8 +2649,8 @@ CHAPTERS.push(
 <p>TSP 只定顺序，所以编码一层排列就够，评价直接算长度。FJSP 多了选机器和两条时间约束，编码变双层，评价前必须先解码、排成一张时间表。这正是"调度"比"排序"难的地方，也是第 14、15 章每一步都要多想一层的原因。先用 TSP 把链条走通，再到 FJSP 看每一环怎么变复杂，就是这一篇的学法。</p>
 <h2>怎么学这一篇</h2>
 <ul>
-<li>每一步先手算小例子，再写代码。代码跨节累积：前面写的函数后面原样接着用，最后在 13-3、15-4、16-3 拼成完整算法。</li>
-<li>算例用标准集，并且知道最优值（eil51 最优 426、MK01 最优 40、三维函数最小值 0）。跑完能判断算法好不好，不是跑出一个数就算完。</li>
+<li>每一步先手算小例子，再写代码。代码跨节累积：前面写的函数后面原样接着用，最后在 13-3、15-4 拼成完整算法。</li>
+<li>算例用标准集，并且知道最优值（eil51 最优 426、MK01 最优 40）。跑完能判断算法好不好，不是跑出一个数就算完。</li>
 <li>学完应该能对着一个新问题，自己列出这七步分别怎么做。</li>
 </ul>
 <div class="tip"><b>先补工具：</b>本章后面两节补写算法要用的 Python 写法（排序、推导式、拷贝、随机数），第 12 章正式进 TSP。示例代码先把"编码 → 评价 → 选最优"这一小段跑给你看。</div>`,
@@ -4468,8 +4405,7 @@ print("原样：", ms, os_seq)
 <tr><td>子代编码不合法</td><td>POX 的 fill 没排除 keep 工件（15-2）</td></tr>
 <tr><td>排序后选出的父代不对</td><td>pop 排序了 fits 没跟着排（15-1）</td></tr>
 </table>
-<p>跑通 MK01 后，下载的 MK03–MK10 可以在自己电脑上换上跑：把 <code>open("MK01.txt")</code> 改成 <code>open("MK03.txt")</code> 这样的对应文件名（txt 和代码放同一文件夹），参数适当加大，和 14-1 表里的已知最好值对比。站内只预置了 MK01、MK02，其余算例在自己电脑上跑。规模越大，同样参数离最优越远，这是正常现象。</p>
-<p>到这里变量都是整数顺序。下一章换成三个小数，用同一个骨架求函数的极小值，看每一环要改什么。</p>`,
+<p>跑通 MK01 后，下载的 MK03–MK10 可以在自己电脑上换上跑：把 <code>open("MK01.txt")</code> 改成 <code>open("MK03.txt")</code> 这样的对应文件名（txt 和代码放同一文件夹），参数适当加大，和 14-1 表里的已知最好值对比。站内只预置了 MK01、MK02，其余算例在自己电脑上跑。规模越大，同样参数离最优越远，这是正常现象。</p>`,
   example:`import random
 
 ` + FJSP_ALL + `
@@ -4553,373 +4489,6 @@ print("@@GANTT@@ " + str(best_fit) + " | " + ";".join([
     for m, j, s, e in schedule]))
 `},
 },
-]},
-{ title:"连续优化：三维函数求极值", part:2, lessons:[
-{
-  id:"16-1", title:"三维函数求极小值：问题与评价",
-  goal:"知道连续变量和前面整数顺序的区别；会写评价函数 <code>rastrigin(p)</code>；明白满地局部小坑为什么难找全局最小。",
-  body:`
-<p>前面两个问题，变量都是整数顺序：城市先去哪个、工序先排哪个。这一章换一类：变量是三个小数 <span class="math">x</span>、<span class="math">y</span>、<span class="math">z</span>，每个都能取 <span class="math">-5.12</span> 到 <span class="math">5.12</span> 之间的任何值，<span class="math">0.1</span>、<span class="math">0.101</span>、<span class="math">-3.7</span> 都行。这种变量叫连续变量。以后调参数、定位置，碰到的多半是这类。</p>
-<h2>要找的函数</h2>
-<p>用一个现成的测试函数，叫 Rastrigin 函数：</p>
-<p><span class="math">f(x, y, z) = 30 + Σ(v<sup>2</sup> − 10cos(2πv))</span>，其中 <span class="math">v</span> 依次取 <span class="math">x</span>、<span class="math">y</span>、<span class="math">z</span>，每个变量的范围都是 <span class="math">[-5.12, 5.12]</span>。</p>
-<p>目标是找让 <span class="math">f</span> 最小的那组 <span class="math">(x, y, z)</span>。答案先告诉你：原点 <span class="math">(0, 0, 0)</span> 处 <span class="math">f = 0</span>，这是全局最小。难处在于它满地都是小坑，很容易停在某个坑里，以为到底了。</p>
-<h2>先补一个写法：math.cos</h2>
-<p><code>math.pi</code> 是圆周率（9-1 学过）。<code>math.cos(角度)</code> 算余弦，角度用弧度不用度数。只记三个值就够看懂这个函数：</p>
-<pre><code>import math
-print(math.cos(0))            # 1.0
-print(math.cos(math.pi))      # -1.0
-print(math.cos(2 * math.pi))  # 1.0</code></pre>
-<p>所以变量 <span class="math">v</span> 取整数时，<span class="math">cos(2πv) = 1</span>；取半整数（比如 <span class="math">0.5</span>、<span class="math">1.5</span>）时，<span class="math">cos(2πv) = -1</span>。</p>
-<h2>手算几个点，看清小坑</h2>
-<table>
-<tr><th>点 <span class="math">(x, y, z)</span></th><th><span class="math">f</span> 的值</th><th>说明</th></tr>
-<tr><td><span class="math">(0, 0, 0)</span></td><td><span class="math">0</span></td><td>全局最小，最深的坑</td></tr>
-<tr><td><span class="math">(1, 0, 0)</span></td><td><span class="math">1</span></td><td>旁边的坑，往四周挪一点 <span class="math">f</span> 都变大</td></tr>
-<tr><td><span class="math">(1, 1, 1)</span></td><td><span class="math">3</span></td><td>更远的坑</td></tr>
-<tr><td><span class="math">(0.5, 0, 0)</span></td><td><span class="math">20.25</span></td><td>两个坑之间的高地，翻过去要先变差很多</td></tr>
-</table>
-<p>为什么整数点都是坑：<span class="math">v</span> 是整数时 <span class="math">-10cos(2πv) = -10</span>，这一项最低；<span class="math">v</span> 挪到半整数时它变成 <span class="math">+10</span>，一下高出 <span class="math">20</span>。另一项 <span class="math">v<sup>2</sup></span> 把整体往原点拉，离原点越远越大。所以坑排在整数点上，越靠近原点的坑越深，最深的是原点。</p>
-<p>停在 <span class="math">(1, 0, 0)</span> 这种坑里、往哪挪都先变差，叫局部最优；原点那种全场最低的叫全局最优。只会往低处走的爬山法，从哪个坑附近出发就停在哪个坑，翻不过中间的高地。</p>
-<h2>编码和评价：不用解码</h2>
-<table>
-<tr><th></th><th>编码</th><th>评价</th></tr>
-<tr><td>TSP</td><td>城市排列</td><td>直接算路线长度</td></tr>
-<tr><td>FJSP</td><td>选机器 + 工序排序</td><td>先解码排成时间表，再算 <span class="math">C<sub class="rm">max</sub></span></td></tr>
-<tr><td>三维极值</td><td><code>[x, y, z]</code> 三个小数</td><td>直接代入公式算 <span class="math">f</span></td></tr>
-</table>
-<p>编码就是三个数本身，不用翻译成别的方案，所以没有解码这一步，评价就是把数代进公式。代码里把点写成列表 <code>p = [x, y, z]</code>，评价函数对每个数算一遍再加起来：</p>
-<pre><code>LOW = -5.12
-HIGH = 5.12
-
-def rastrigin(p):
-    total = 10 * len(p)   # 三个变量时是 30，和公式对上
-    for v in p:
-        total += v * v - 10 * math.cos(2 * math.pi * v)
-    return total</code></pre>
-<p><code>10 * len(p)</code> 是为了以后改变量个数时公式还成立：几个变量，常数就是几十。这一章先用三个。</p>
-<h2>随机撒点为什么不够</h2>
-<p>先补随机小数的写法：<code>random.uniform(LOW, HIGH)</code> 给出 <span class="math">-5.12</span> 到 <span class="math">5.12</span> 之间的随机小数。11-2 的 <code>randint</code> 只能给整数，<code>random()</code> 只能给 <span class="math">0</span> 到 <span class="math">1</span>，<code>uniform</code> 是指定范围的随机小数。</p>
-<p>示例里随机撒 2000 个点取最好的，再撒 20000 个对比。撒十倍点，最好值也只是近一点，离 <span class="math">0</span> 还远。原因不难想：三个变量每个都有十来个坑，组合起来上千个坑，随机点正好落进原点那个坑底附近的概率很小。遗传算法的做法是让好点互相组合、逐步往深坑聚，而不是纯靠运气撒。</p>
-<h2>求极大值怎么办</h2>
-<p>一句话：取负号。如果原问题是求 <span class="math">h(x, y, z)</span> 的最大值，就把适应度定成 <span class="math">-h(x, y, z)</span>，适应度越小，<span class="math">h</span> 就越大，后面的选择、迭代全不用改。这一章直接求极小值，适应度就是 <span class="math">f</span> 本身。</p>
-<div class="tip warn"><b>常见错误：</b><code>math.cos</code> 的角度写成度数；把 <span class="math">(1, 0, 0)</span> 这种局部最优当成答案；变量超出 <span class="math">[-5.12, 5.12]</span> 还照样评价。范围这件事下一节专门处理。</div>`,
-  example:`import math
-import random
-
-` + RASTRIGIN_FN + `
-print("cos(0) =", round(math.cos(0), 3))
-print("cos(pi) =", round(math.cos(math.pi), 3))
-print("cos(2*pi) =", round(math.cos(2 * math.pi), 3))
-
-points = [[0, 0, 0], [1, 0, 0], [1, 1, 1], [0.5, 0, 0]]
-for p in points:
-    print(p, "f =", round(rastrigin(p), 3))
-
-# 随机撒点，取最好的：撒十倍点也只是近一点
-for count in [2000, 20000]:
-    random.seed(1)
-    best = None
-    best_fit = None
-    for _ in range(count):
-        p = [random.uniform(LOW, HIGH) for _ in range(3)]
-        v = rastrigin(p)
-        if best_fit is None or v < best_fit:
-            best, best_fit = p, v
-    print("撒", count, "个点，最好 f =", round(best_fit, 3),
-          "在", [round(v, 3) for v in best])
-`,
-  quiz:{ type:"choice",
-    q:"点 (1, 0, 0) 处 f = 1，往四周挪一点 f 都变大。它是什么？",
-    options:["全局最优","局部最优，旁边还有更深的坑在原点","最大值","不合法的点"],
-    answer:1,
-    explain:"(1, 0, 0) 是整数点上的一个坑，局部看最低，但原点 f = 0 更低。只往低处走会停在这里，翻不过中间 f = 20.25 的高地。" },
-  task:{
-    prompt:`<p>补全评价函数 <code>rastrigin(p)</code>。再算出 <code>candidates</code> 里每个点的函数值存进 <code>values</code>，最好的点存进 <code>best</code>、它的值存进 <code>best_fit</code>；最后把每个值取负号存进 <code>neg_values</code>（求极大值时适应度就是这样取的）。</p>`,
-    starter:`import math
-
-LOW = -5.12
-HIGH = 5.12
-
-def rastrigin(p):
-    # TODO: total 从 10 * len(p) 开始，逐个加上 v*v - 10*cos(2*pi*v)
-    pass
-
-candidates = [[1, 0, 0], [0.5, 0, 0], [1, 1, 1], [2, -1, 3]]
-
-values = None      # TODO: 每个点的 f 值
-best = None        # TODO: f 最小的点
-best_fit = None    # TODO: 最小的 f 值
-neg_values = None  # TODO: values 逐个取负号
-print(values)
-print("最好：", best, best_fit)
-`,
-    tests:[
-      {label:"rastrigin([0, 0, 0]) 等于 0", code:`abs(rastrigin([0, 0, 0])) < 0.001`},
-      {label:"values 约等于 [1, 20.25, 3, 14]", code:`len(values) == 4 and all(abs(values[i] - [1, 20.25, 3, 14][i]) < 0.001 for i in range(4))`},
-      {label:"best 是 [1, 0, 0]，best_fit 约等于 1", code:`best == [1, 0, 0] and abs(best_fit - 1) < 0.001`},
-      {label:"neg_values 是 values 取负号", code:`all(abs(neg_values[i] + values[i]) < 0.001 for i in range(4))`},
-      {label:"两个变量时公式也成立", code:`abs(rastrigin([0, 0])) < 0.001 and abs(rastrigin([1, 1]) - 2) < 0.001`},
-    ],
-    hints:["total = 10 * len(p)，for v in p: total += v * v - 10 * math.cos(2 * math.pi * v)，最后 return total。","values = [rastrigin(p) for p in candidates]。","best = min(candidates, key=lambda p: rastrigin(p))，best_fit = rastrigin(best)。","neg_values = [-v for v in values]。"],
-    answer:`import math
-
-` + RASTRIGIN_FN + `
-candidates = [[1, 0, 0], [0.5, 0, 0], [1, 1, 1], [2, -1, 3]]
-
-values = [rastrigin(p) for p in candidates]
-best = min(candidates, key=lambda p: rastrigin(p))
-best_fit = rastrigin(best)
-neg_values = [-v for v in values]
-print(values)
-print("最好：", best, best_fit)
-`},
-},
-{
-  id:"16-2", title:"连续算子：初始化、混合交叉与扰动变异",
-  goal:"会随机生成范围内的点；会做按比例混合的交叉；会做加扰动的变异，并把超界的值拉回边界。",
-  body:`
-<p>骨架还是遗传算法那一套：种群、评价、选择、交叉、变异、迭代。这一节只换三个零件：怎么生成随机个体、怎么交叉、怎么变异。选择还是 13-1 的锦标赛，不用改。</p>
-<h2>初始化：在范围内随机撒点</h2>
-<p>16-1 用过 <code>random.uniform(LOW, HIGH)</code>。生成一个随机个体就是生成三个这样的数：</p>
-<pre><code>def random_point(dim=3):
-    return [random.uniform(LOW, HIGH) for _ in range(dim)]</code></pre>
-<p><code>dim</code> 是变量个数，默认 3（带默认值的参数，7-2 学过）。种群就是 <code>[random_point() for _ in range(60)]</code>，和前面生成随机路线、随机个体的写法一样。</p>
-<h2>交叉：两个父代按比例混合</h2>
-<p>排列交叉要守「每个城市只出现一次」的规矩，所以 OX、POX 写得绕。连续变量没这条规矩，交叉可以很简单：每个坐标取两个父代的加权平均。先手算：</p>
-<pre><code>p1 = [0, 2, -2]
-p2 = [2, 0, 2]
-alpha = 0.25
-子代每个坐标 = alpha * p1[i] + (1 - alpha) * p2[i]
-x: 0.25*0  + 0.75*2 = 1.5
-y: 0.25*2  + 0.75*0 = 0.5
-z: 0.25*(-2) + 0.75*2 = 1.0
-子代 = [1.5, 0.5, 1.0]</code></pre>
-<p><span class="math">alpha</span> 在 <span class="math">0</span> 到 <span class="math">1</span> 之间随机取。<span class="math">alpha</span> 接近 <span class="math">1</span> 子代像 p1，接近 <span class="math">0</span> 像 p2，等于 <span class="math">0.5</span> 就是正中间。子代每个坐标都在两个父代之间，所以父代不超界，子代也不会超界，交叉不用管范围。</p>
-<pre><code>def crossover_real(p1, p2, alpha):
-    return [alpha * p1[i] + (1 - alpha) * p2[i]
-            for i in range(len(p1))]</code></pre>
-<h2>变异：加一个扰动</h2>
-<p>变异是给每个坐标加一个随机小量，叫扰动。写法分两步：先生成每个坐标加多少（<code>deltas</code>），再加到点上。手算例子：</p>
-<pre><code>p = [5.0, -5.0, 0.2]
-deltas = [0.5, -0.5, -0.1]
-相加 = [5.5, -5.5, 0.1]</code></pre>
-<p>前两个坐标超出了 <span class="math">[-5.12, 5.12]</span>，不合法，要拉回边界。拉回的写法叫 clip：</p>
-<pre><code>def clip(v):
-    return max(LOW, min(HIGH, v))</code></pre>
-<p>从里往外读：<code>min(HIGH, v)</code> 先把超过 <span class="math">5.12</span> 的压到 <span class="math">5.12</span>，<code>max(LOW, ...)</code> 再把低于 <span class="math">-5.12</span> 的抬到 <span class="math">-5.12</span>。范围内的数原样通过。上面例子 clip 之后是 <code>[5.12, -5.12, 0.1]</code>。</p>
-<pre><code>def mutate_real(p, deltas):
-    return [clip(p[i] + deltas[i]) for i in range(len(p))]</code></pre>
-<p>推导式生成的是新列表，原来的 p 不会被改，和前面变异先拷贝是一个道理。</p>
-<h2>deltas 怎么随机生成</h2>
-<p>主循环里每个坐标独立决定：30% 概率加一个 <span class="math">-1</span> 到 <span class="math">1</span> 的随机扰动，70% 概率不动（加 0）：</p>
-<pre><code>deltas = [random.uniform(-1, 1) if random.random() &lt; 0.3 else 0
-          for _ in range(dim)]</code></pre>
-<p>读法：先看条件 <code>random.random() &lt; 0.3</code>，成立取前面的随机扰动，不成立取 <code>0</code>（三元写法 15-2 学过，这里放进推导式）。扰动范围取 <span class="math">[-1, 1]</span> 是因为坑和坑相隔 <span class="math">1</span>：扰动太小跳不出当前坑，太大就成了重新撒点，<span class="math">1</span> 左右正好能试探相邻的坑。</p>
-<div class="tip warn"><b>常见错误：</b>变异后忘了 clip，点跑出范围；<code>clip</code> 里 min、max 写反；交叉的 <span class="math">alpha</span> 取了 <span class="math">0</span> 到 <span class="math">1</span> 之外的值，子代就不再是两个父代之间了。</div>`,
-  example:`import math
-import random
-
-` + RASTRIGIN_FN + `
-` + CONT_OP_FNS + `
-random.seed(1)
-pop = [random_point() for _ in range(5)]
-for p in pop:
-    print("随机点", [round(v, 3) for v in p],
-          "f =", round(rastrigin(p), 3))
-
-p1 = [0, 2, -2]
-p2 = [2, 0, 2]
-print("alpha=0.25 混合：", crossover_real(p1, p2, 0.25))
-print("alpha=0.5 混合：", crossover_real(p1, p2, 0.5))
-
-p = [5.0, -5.0, 0.2]
-print("加扰动并拉回边界：", mutate_real(p, [0.5, -0.5, -0.1]))
-print("原点没变：", p)
-
-random.seed(1)
-deltas = [random.uniform(-1, 1) if random.random() < 0.3 else 0
-          for _ in range(3)]
-print("随机生成的 deltas：", [round(d, 3) for d in deltas])
-`,
-  quiz:{ type:"choice",
-    q:"变异后某个坐标变成了 5.5，超过上限 5.12，应该怎么处理？",
-    options:["直接评价，反正公式能算","用 clip 拉回 5.12","把整个个体扔掉","改成 0"],
-    answer:1,
-    explain:"变量范围是题目定的，超界不合法。clip 用 max(LOW, min(HIGH, v)) 把 5.5 压回 5.12，其余坐标不动。" },
-  task:{
-    prompt:`<p>补全四个函数：<code>clip(v)</code> 把值拉回 <code>[LOW, HIGH]</code>；<code>random_point(dim=3)</code> 生成范围内的随机点；<code>crossover_real(p1, p2, alpha)</code> 按比例混合；<code>mutate_real(p, deltas)</code> 加扰动并拉回边界。变异不能改原点。</p>`,
-    starter:`import random
-
-LOW = -5.12
-HIGH = 5.12
-
-def clip(v):
-    # TODO: max、min 套起来
-    pass
-
-def random_point(dim=3):
-    # TODO: dim 个 uniform(LOW, HIGH)
-    pass
-
-def crossover_real(p1, p2, alpha):
-    # TODO: 每个坐标 alpha * p1[i] + (1 - alpha) * p2[i]
-    pass
-
-def mutate_real(p, deltas):
-    # TODO: 每个坐标加 deltas[i] 再 clip
-    pass
-
-print(crossover_real([0, 2, -2], [2, 0, 2], 0.25))
-print(mutate_real([5.0, -5.0, 0.2], [0.5, -0.5, -0.1]))
-random.seed(1)
-print([round(v, 3) for v in random_point()])
-`,
-    tests:[
-      {label:"clip 把超界值拉回边界", code:`clip(5.5) == 5.12 and clip(-5.5) == -5.12 and clip(0.3) == 0.3`},
-      {label:"交叉结果等于 [1.5, 0.5, 1.0]", code:`crossover_real([0, 2, -2], [2, 0, 2], 0.25) == [1.5, 0.5, 1.0]`},
-      {label:"变异加扰动并拉回边界", code:`(lambda r: r[0] == 5.12 and r[1] == -5.12 and abs(r[2] - 0.1) < 0.001)(mutate_real([5.0, -5.0, 0.2], [0.5, -0.5, -0.1]))`},
-      {label:"变异不改原点", code:`(lambda p: (mutate_real(p, [1, 1, 1]), p)[1] == [0, 0, 0])([0, 0, 0])`},
-      {label:"random_point 长度对且不超界", code:`len(random_point()) == 3 and len(random_point(5)) == 5 and all(-5.12 <= v <= 5.12 for v in random_point(10))`},
-    ],
-    hints:["clip 一行：return max(LOW, min(HIGH, v))。","random_point：return [random.uniform(LOW, HIGH) for _ in range(dim)]。","交叉和变异都是推导式，照讲解里的公式写，下标 i 从 0 到 len(p1) - 1。"],
-    answer:`import random
-
-LOW = -5.12
-HIGH = 5.12
-
-` + CONT_OP_FNS + `
-print(crossover_real([0, 2, -2], [2, 0, 2], 0.25))
-print(mutate_real([5.0, -5.0, 0.2], [0.5, -0.5, -0.1]))
-random.seed(1)
-print([round(v, 3) for v in random_point()])
-`},
-},
-{
-  id:"16-3", title:"拼成完整算法：跑到接近 0",
-  goal:"把评价、初始化、选择、交叉、变异、精英保留拼成主循环，跑三维极值并看懂收敛曲线和切片图。",
-  body:`
-<p>零件都齐了，这一节拼主循环。流程和 <code>run_tsp</code>、<code>run_fjsp</code> 一模一样，只是零件换了：</p>
-<pre><code>初始化：60 个随机点                        （16-2）
-重复 200 代：
-    rastrigin 算每个点的值，排序，记最优    （16-1、13-1）
-    新种群先放最优个体拷贝（精英）          （13-1）
-    锦标赛选两个父代                        （13-1）
-    90% 概率按比例混合交叉，否则拷贝父代    （16-2）
-    每坐标 30% 概率加 [-1, 1] 扰动，clip 拉回（16-2）
-    填满新种群，换代</code></pre>
-<p>示例同样是把前面每节写的块原样拼起来，没有新函数。对照表：</p>
-<table>
-<tr><th>块</th><th>来自</th><th>干什么</th></tr>
-<tr><td><code>rastrigin</code>、<code>LOW</code>、<code>HIGH</code></td><td>16-1</td><td>评价一个点</td></tr>
-<tr><td><code>clip</code>、<code>random_point</code></td><td>16-2</td><td>拉回边界、生成随机个体</td></tr>
-<tr><td><code>crossover_real</code>、<code>mutate_real</code></td><td>16-2</td><td>混合交叉、扰动变异</td></tr>
-<tr><td><code>tournament</code></td><td>13-1</td><td>选父代</td></tr>
-<tr><td>排序重排、精英、历史最优、<code>history</code></td><td>13-1</td><td>每代评价后记账</td></tr>
-<tr><td><code>run_ga</code> 主循环</td><td>本节</td><td>和 run_tsp 同一个骨架换零件</td></tr>
-</table>
-<p><code>run_ga</code> 比前两个多返回一个 <code>pop</code>（最后一代种群），画图时要看种群最后聚在哪。精英拷贝还是 <code>best[:]</code>：个体是一个列表，拷一层就够，不像 FJSP 要拷两层。</p>
-<h2>参数</h2>
-<ul>
-<li><code>dim=3</code>：变量个数。改成 5 就是五维问题，公式和算子都不用改，因为它们都按 <code>len(p)</code> 写。</li>
-<li><code>pop_size=60</code>、<code>gens=200</code>：种群 60 个点，跑 200 代，history 共 201 个数。</li>
-<li>交叉率 0.9；变异是每坐标 30% 概率加 <span class="math">[-1, 1]</span> 扰动。</li>
-<li><code>seed=1</code>：固定种子，结果可复现。示例跑出来最优值在 <span class="math">0.001</span> 左右，最优点三个坐标都接近 <span class="math">0</span>，和已知全局最小 <span class="math">0</span> 对得上。</li>
-</ul>
-<h2>两张图怎么看</h2>
-<p>收敛曲线还是每代历史最优，前期陡、后期平。另一张是切片图：把 <span class="math">z</span> 固定为 <span class="math">0</span>，只看 <span class="math">x</span>、<span class="math">y</span> 两个方向上 <span class="math">f</span> 的高低，颜色越深值越小。深色小块就是一个个坑，排在整数点上，正中间最深。图上的点是最后一代种群的 <span class="math">(x, y)</span>，应该都聚在正中间附近；叉号是原点。种群没聚到中间、散在别的坑里，就是困在局部最优了。</p>
-<p>示例最后两行 <code>@@HISTORY@@</code>、<code>@@CONTOUR@@</code> 是本站画图用的标记行，只在站内有用，自己电脑上删掉，换 matplotlib 画（要先 <code>pip install matplotlib</code>）：</p>
-<pre><code>import matplotlib.pyplot as plt
-plt.plot(history)                 # 收敛曲线
-plt.xlabel("generation")
-plt.ylabel("best f")
-plt.show()
-
-xs = [-5.12 + 0.16 * i for i in range(65)]  # -5.12 到 5.12
-grid = [[rastrigin([x, y, 0]) for x in xs] for y in xs]
-plt.contourf(xs, xs, grid, levels=30)       # z=0 切片，色带是等高线
-plt.colorbar()
-plt.scatter([p[0] for p in pop], [p[1] for p in pop])
-plt.scatter([best[0]], [best[1]], marker="x")
-plt.show()</code></pre>
-<p><code>grid</code> 是双层推导式：外层逐个取 <span class="math">y</span>，内层对每个 <span class="math">x</span> 算 <span class="math">f(x, y, 0)</span>，得到一张值表，<code>contourf</code> 按值画色带。</p>
-<h2>自己改着玩</h2>
-<ul>
-<li>变量个数：<code>run_ga(dim=5)</code> 跑五维（编程题就是这个），<code>dim=10</code> 更难，同样的种群和代数结果会离 <span class="math">0</span> 更远，要加大 <code>pop_size</code> 或 <code>gens</code>。变量越多，坑的组合越多，这是正常现象。</li>
-<li>范围：把 <code>LOW</code>、<code>HIGH</code> 改小，比如 <code>-2.56</code> 到 <code>2.56</code>，坑变少，收敛更快。</li>
-<li>求极大值：比如求 <span class="math">h(x, y, z) = -(x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup>)</span> 的最大值（原点处最大，值 <span class="math">0</span>）。按 16-1 的办法适应度取负号：把主循环里 <code>fits = [rastrigin(p) for p in pop]</code> 换成 <code>fits = [-h(p) for p in pop]</code>，其余一行不用改。</li>
-</ul>
-<div class="tip warn"><b>常见错误：</b>变异后忘了 clip；精英放引用不拷贝，后面被变异改掉；求极大值时忘了适应度取负号，越跑越往最小处去。</div>`,
-  example:`import math
-import random
-
-` + CONT_ALL + `
-best, best_fit, history, pop = run_ga()
-print("最优点：", [round(v, 4) for v in best])
-print("最优 f =", round(best_fit, 6), "已知全局最小 0")
-print("第 0 代：", round(history[0], 3),
-      "第 200 代：", round(history[-1], 6))
-print("@@HISTORY@@ " + ",".join([str(v) for v in history]))
-print("@@CONTOUR@@ " + str(best[0]) + "," + str(best[1]) + " | "
-      + " ".join([str(p[0]) + "," + str(p[1]) for p in pop]))
-`,
-  quiz:{ type:"choice",
-    q:"把 dim 改成 10，种群和代数不变，结果离 0 远了很多。为什么？",
-    options:["公式写错了","变量越多，坑的组合越多，同样的搜索量不够用","种子太小","clip 把点拉错了"],
-    answer:1,
-    explain:"每个变量十来个坑，10 个变量组合起来坑的数量爆炸。加大种群或代数，或者缩小范围，才能补回来。" },
-  task:{
-    prompt:`<p>骨架里的函数都是前面各节写过的原样搬来（对照讲解里的表），只缺主循环。补全 <code>run_ga</code> 的迭代循环，并跑五维问题（<code>dim=5</code>，全局最小还是 <span class="math">0</span>，在原点）。结果存 <code>best</code>、<code>best_fit</code>、<code>history</code>、<code>pop</code>。</p>`,
-    starter:`import math
-import random
-
-` + RASTRIGIN_FN + `
-` + CONT_OP_FNS + `
-` + TOURNAMENT_FN + `
-def run_ga(dim=3, pop_size=60, gens=200, seed=1):
-    random.seed(seed)
-    pop = [random_point(dim) for _ in range(pop_size)]
-    best = None
-    best_fit = None
-    history = []
-    for gen in range(gens + 1):
-        # TODO 1：fits 是每个点的 rastrigin 值，按 fits 排序
-        # TODO 2：更新 best（拷贝）、best_fit，记 history
-        # TODO 3：gen == gens 时 break
-        # TODO 4：new_pop 放精英，while 填满：锦标赛选父代，
-        #         0.9 概率混合交叉，每坐标 0.3 概率加扰动
-        # TODO 5：pop = new_pop
-        pass
-    return best, best_fit, history, pop
-
-best, best_fit, history, pop = run_ga(dim=5, seed=1)
-print("五维最优点：", [round(v, 4) for v in best])
-print("五维最优 f =", round(best_fit, 6), "已知全局最小 0")
-if best is not None:
-    print("@@HISTORY@@ " + ",".join([str(v) for v in history]))
-    print("@@CONTOUR@@ " + str(best[0]) + "," + str(best[1]) + " | "
-          + " ".join([str(p[0]) + "," + str(p[1]) for p in pop]))
-`,
-    tests:[
-      {label:"best 是 5 个坐标且不超界", code:`len(best) == 5 and all(-5.12 <= v <= 5.12 for v in best)`},
-      {label:"best_fit 与函数值一致", code:`abs(best_fit - rastrigin(best)) < 0.000001`},
-      {label:"best_fit 小于 2（接近全局最小 0）", code:`best_fit < 2`},
-      {label:"history 共 201 代且单调不增", code:`len(history) == 201 and all(history[i] >= history[i + 1] for i in range(200))`},
-      {label:"最后一代种群 60 个点", code:`len(pop) == 60`},
-    ],
-    hints:["fits = [rastrigin(p) for p in pop]，排序和 TSP 一样：order 排序后 pop、fits 都按 order 重排。","子代：0.9 概率 child = crossover_real(p1, p2, random.random())，否则 child = p1[:]。","deltas = [random.uniform(-1, 1) if random.random() < 0.3 else 0 for _ in range(dim)]，再 child = mutate_real(child, deltas)。"],
-    answer:`import math
-import random
-
-` + CONT_ALL + `
-best, best_fit, history, pop = run_ga(dim=5, seed=1)
-print("五维最优点：", [round(v, 4) for v in best])
-print("五维最优 f =", round(best_fit, 6), "已知全局最小 0")
-print("@@HISTORY@@ " + ",".join([str(v) for v in history]))
-print("@@CONTOUR@@ " + str(best[0]) + "," + str(best[1]) + " | "
-      + " ".join([str(p[0]) + "," + str(p[1]) for p in pop]))
-`},
-},
 ]}
 );
 
@@ -4968,7 +4537,7 @@ function snapshot(){
   return {
     v: 1,
     p2: 3,
-    layout: 42,
+    layout: 39,
     codeRev: 2,
     idx: state.idx,
     idxId: LESSONS[state.idx] ? LESSONS[state.idx].id : null,
@@ -5145,7 +4714,7 @@ function renderTOC(){
       const ph = document.createElement("div");
       ph.className = "partTitle";
       ph.textContent = part === 1 ? "第一部分 · 基础篇"
-        : "第二部分 · 算法实战篇（TSP + FJSP + 三维极值）";
+        : "第二部分 · 算法实战篇（TSP + FJSP）";
       toc.appendChild(ph);
     }
     const h = document.createElement("div");
@@ -5700,11 +5269,10 @@ function engineErrorHtml(){
 
 /* ================= 图表：Python 打印标记行，网页画图 =================
    约定：@@HISTORY@@ 每代最优值；@@TOUR@@ 坐标串 | 路线下标串；
-         @@GANTT@@ makespan | 机器,工件,开始,结束;...；
-         @@CONTOUR@@ 最优点x,y | 种群点x,y x,y ...（Rastrigin z=0 切片）。
+         @@GANTT@@ makespan | 机器,工件,开始,结束;...。
          标记行不显示。 */
 function extractPlots(stdout){
-  const plots = { history: null, tour: null, gantt: null, contour: null };
+  const plots = { history: null, tour: null, gantt: null };
   const kept = [];
   for (const line of String(stdout || "").split("\n")){
     if (line.startsWith("@@HISTORY@@")){
@@ -5726,15 +5294,6 @@ function extractPlots(stdout){
           .filter(p => p.length === 4 && p.every(isFinite));
         if (isFinite(makespan) && makespan > 0 && items.length)
           plots.gantt = { makespan, items };
-      }
-    } else if (line.startsWith("@@CONTOUR@@")){
-      const halves = line.slice(11).trim().split("|");
-      if (halves.length === 2){
-        const best = halves[0].trim().split(",").map(Number);
-        const pts = halves[1].trim().split(/\s+/).map(p => p.split(",").map(Number))
-          .filter(p => p.length === 2 && isFinite(p[0]) && isFinite(p[1]));
-        if (best.length === 2 && isFinite(best[0]) && isFinite(best[1]) && pts.length)
-          plots.contour = { best, pts };
       }
     } else {
       kept.push(line);
@@ -5817,61 +5376,6 @@ function ganttSvg(gantt){
   return out + "</svg>";
 }
 
-function contourSvg(contour){
-  /* Rastrigin 函数 z=0 切片：f(x, y, 0)，色带越深值越小，
-     深色小块是整数点上的坑；点是最后一代种群的 (x, y)。 */
-  const W = 640, H = 560, padL = 52, padR = 18, padT = 16, padB = 42;
-  const LO = -5.12, HI = 5.12, N = 72;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const px = v => padL + plotW * (v - LO) / (HI - LO);
-  const py = v => padT + plotH * (1 - (v - LO) / (HI - LO));
-  const cellW = plotW / N, cellH = plotH / N;
-  const palette = ["#123a6d", "#1d5c99", "#2f83b8", "#4aa3a2", "#7fb069",
-                   "#c9c25e", "#e8b84b", "#e07b39", "#c75146", "#9c3848"];
-  let out = '<svg viewBox="0 0 ' + W + " " + H +
-    '" role="img" aria-label="Rastrigin 函数切片图，点为最后一代种群">';
-  for (let j = 0; j < N; j++){
-    const y = HI - (j + 0.5) * (HI - LO) / N;
-    for (let i = 0; i < N; i++){
-      const x = LO + (i + 0.5) * (HI - LO) / N;
-      const v = 20 + (x * x - 10 * Math.cos(2 * Math.PI * x)) +
-                     (y * y - 10 * Math.cos(2 * Math.PI * y));
-      const band = Math.min(palette.length - 1,
-        Math.floor(Math.sqrt(Math.max(0, Math.min(v, 64)) / 64) * palette.length));
-      out += '<rect x="' + (padL + i * cellW).toFixed(1) + '" y="' +
-        (padT + j * cellH).toFixed(1) + '" width="' + (cellW + 0.6).toFixed(1) +
-        '" height="' + (cellH + 0.6).toFixed(1) + '" fill="' + palette[band] + '"/>';
-    }
-  }
-  out += '<rect x="' + padL + '" y="' + padT + '" width="' + plotW +
-    '" height="' + plotH + '" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>';
-  for (const p of contour.pts){
-    if (p[0] < LO || p[0] > HI || p[1] < LO || p[1] > HI) continue;
-    out += '<circle cx="' + px(p[0]).toFixed(1) + '" cy="' + py(p[1]).toFixed(1) +
-      '" r="4" fill="#fff" fill-opacity="0.85" stroke="#123a6d" stroke-width="1.4"/>';
-  }
-  const bx = px(Math.max(LO, Math.min(HI, contour.best[0]))),
-        by = py(Math.max(LO, Math.min(HI, contour.best[1])));
-  out += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) +
-    '" r="7" fill="none" stroke="#f2c230" stroke-width="3"/>';
-  const ox = px(0), oy = py(0);
-  out += '<path d="M' + (ox - 8) + " " + (oy - 8) + "L" + (ox + 8) + " " + (oy + 8) +
-    "M" + (ox + 8) + " " + (oy - 8) + "L" + (ox - 8) + " " + (oy + 8) +
-    '" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
-  const ticks = [[LO, "-5.12"], [0, "0"], [HI, "5.12"]];
-  for (const t of ticks){
-    out += '<text x="' + px(t[0]).toFixed(1) + '" y="' + (H - padB + 20) +
-      '" text-anchor="middle" font-size="13" style="fill:var(--muted)">' + t[1] + "</text>";
-    out += '<text x="' + (padL - 8) + '" y="' + (py(t[0]) + 4).toFixed(1) +
-      '" text-anchor="end" font-size="13" style="fill:var(--muted)">' + t[1] + "</text>";
-  }
-  out += '<text x="' + (padL + plotW / 2) + '" y="' + (H - 6) +
-    '" text-anchor="middle" font-size="13" style="fill:var(--muted)">x</text>';
-  out += '<text x="14" y="' + (padT + plotH / 2) +
-    '" text-anchor="middle" font-size="13" style="fill:var(--muted)">y</text>';
-  return out + "</svg>";
-}
-
 function renderPlots(plots){
   const box = $("plotBox"), body = $("plotBody");
   let html = "";
@@ -5885,10 +5389,6 @@ function renderPlots(plots){
   if (plots && plots.gantt){
     html += '<div class="plotTitle">甘特图（横轴时间，条内数字是工件号，makespan = ' +
       plots.gantt.makespan + "）</div>" + ganttSvg(plots.gantt);
-  }
-  if (plots && plots.contour){
-    html += '<div class="plotTitle">函数切片图（z = 0，颜色越深 f 越小；白点是最后一代种群，黄圈是最优点，叉号是原点）</div>' +
-      contourSvg(plots.contour);
   }
   body.innerHTML = html;
   box.style.display = html ? "" : "none";
