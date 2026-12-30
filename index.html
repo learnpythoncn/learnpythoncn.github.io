@@ -4538,6 +4538,7 @@ function snapshot(){
     v: 1,
     p2: 3,
     layout: 39,
+    codeRev: 2,
     idx: state.idx,
     idxId: LESSONS[state.idx] ? LESSONS[state.idx].id : null,
     editorTab: state.editorTab,
@@ -4623,6 +4624,29 @@ function applySnapshot(s){
     }
     if (typeof s.idxId === "string" && MIGRATE[s.idxId]){
       state.idx = LESSONS.findIndex(l => l.id === MIGRATE[s.idxId][0]);
+    }
+  }
+  /* 读数据改版（codeRev 2）：TSP/FJSP 改教 open("eil51.txt") 读自己下载的
+     文件，审计补缺口的几节默认代码也换了。改版前打开过这些节的浏览器存着
+     旧默认代码（含 MK02_TXT 那种数据大字符串），恢复出来会盖住新版，
+     所以旧快照里这些节的保存代码直接作废、显示新版默认；打勾进度、
+     其他节和练习场的代码不动。另兜底：含旧版数据大字符串
+     （EIL51_TXT / BERLIN52_TXT / MK01_TXT / MK02_TXT 三引号长串）的
+     保存代码无论版本都清，那只可能是旧版默认代码；学生自己写的
+     普通 _TXT 变量不受影响。 */
+  const CHANGED_CODE = ["11-1", "12-2", "12-3", "13-1", "13-2", "13-3",
+    "14-2", "14-3", "14-4", "15-1", "15-2", "15-3", "15-4"];
+  if (s.codeRev !== 2){
+    for (const id of CHANGED_CODE){
+      delete state.code[id + ":example"];
+      delete state.code[id + ":exercise"];
+    }
+  }
+  for (const k of Object.keys(state.code)){
+    const code = state.code[k];
+    if (code.length > 500 &&
+        /\b(?:EIL51|BERLIN52|MK01|MK02)_TXT\s*=\s*(?:"""|''')/.test(code)){
+      delete state.code[k];
     }
   }
   return true;
