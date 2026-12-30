@@ -114,7 +114,16 @@
   .btn.primary:hover{background:var(--blue-deep)}
   .btn:disabled{opacity:.55;cursor:not-allowed}
   .btn.small{padding:5px 12px;font-size:13.5px;border-radius:9px}
-  .dlRow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .dlBox{border:1.5px solid var(--blue);background:var(--chip);border-radius:14px;padding:14px 16px;margin:16px 0}
+  .dlBox .dlLabel{font-weight:800;color:var(--blue-deep);font-size:16px}
+  .dlBox .dlNote{margin:8px 0 0;font-size:14.5px;color:var(--muted)}
+  .dlRow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+  .dlBtn{flex:1 1 180px;justify-content:center;padding:12px 20px;font-size:16px;font-weight:700;border-radius:12px;min-height:50px}
+  @media (prefers-color-scheme: dark){ .dlBox .dlBtn{color:#0a1524} }
+  @media (max-width:640px){
+    .dlBox{padding:12px}
+    .dlBtn{flex:1 1 0;padding:12px 4px;font-size:14px;white-space:nowrap}
+  }
 
   /* ---------- lesson ---------- */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 28px;box-shadow:var(--shadow)}
@@ -2865,6 +2874,7 @@ print("原路线：", route)
   goal:"知道 TSP 要找什么；明白城市排列就是编码、算总长度就是评价，并会手算一条路线。",
   body:`
 <p>TSP（旅行商问题）：给 <span class="math">n</span> 个城市和两两之间的距离，找一条最短的环路——每个城市恰好走一次，最后回到起点。</p>
+<div class="dlBox"><span class="dlLabel">算例数据</span><div class="dlRow"><button type="button" class="btn primary dlBtn" data-dl="eil51.txt">↓ 下载 eil51.txt</button><button type="button" class="btn primary dlBtn" data-dl="berlin52.txt">↓ 下载 berlin52.txt</button></div><p class="dlNote">本章用的两个标准算例，点按钮下载 txt，放到自己电脑上也能跑。</p></div>
 <h2>5 个城市手算</h2>
 <p>城市坐标：0 号 (0,0)、1 号 (3,0)、2 号 (3,4)、3 号 (0,4)、4 号 (1,2)。距离取整后：</p>
 <table>
@@ -2888,8 +2898,6 @@ print("原路线：", route)
 </ul>
 <p>记住这组对应：<b>编码是解的写法，初始化是批量生成编码，交叉变异是改编码，选择是按评价留下好编码</b>。这正是总览里那条链的中间几环，后面每节都在往链上加一环。</p>
 <p>5 个城市只有 12 种不同环路，可以全试。51 个城市的排列数大到没法枚举，只能用启发式算法去找好路线，遗传算法就是其中一种，第 13 章讲。</p>
-<p>后面要用的真实数据是 eil51 和 berlin52 两个标准算例。数据文件点这里下载，放到自己电脑上也能跑。</p>
-<p class="dlRow"><button type="button" class="btn" data-dl="eil51.txt">下载 eil51.txt</button><button type="button" class="btn" data-dl="berlin52.txt">下载 berlin52.txt</button></p>
 <h2>tour_length：把手算写成代码</h2>
 <pre><code>def tour_length(tour, dist):
     total = 0
@@ -3454,6 +3462,7 @@ print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
   goal:"知道工件、工序、可选机器和 <span class='math'>C<sub class='rm'>max</sub></span> 是什么，能把 MK01 读成工序数据。",
   body:`
 <p>FJSP（柔性作业车间调度）：有 <span class="math">n</span> 个工件、<span class="math">m</span> 台机器。每个工件要依次做几道工序，顺序不能变；每道工序可以在几台机器里选一台，加工时间不同。一台机器同一时间只能做一道工序。目标：全部工件完工的时刻最小。工件 <span class="math">j</span> 的完工时间记作 <span class="math">C<sub>j</sub></span>，全部完工时刻就是 <span class="math">C<sub class="rm">max</sub> = <span class="rm">max</span><sub>j</sub> C<sub>j</sub></span>，代码里这个变量叫 <code>makespan</code>。</p>
+<div class="dlBox"><span class="dlLabel">算例数据</span><div class="dlRow"><button type="button" class="btn primary dlBtn" data-dl="MK01.txt">↓ 下载 MK01.txt</button><button type="button" class="btn primary dlBtn" data-dl="MK02.txt">↓ 下载 MK02.txt</button></div><p class="dlNote">本章用的两个标准算例，点按钮下载 txt，放到自己电脑上也能跑。</p></div>
 <h2>2 个工件的小例子</h2>
 <table>
 <tr><th>工件</th><th>工序 1</th><th>工序 2</th></tr>
@@ -3471,8 +3480,6 @@ print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
 <li>每道工序先写可选机器数 <span class="math">k</span>，再写 <span class="math">k</span> 组「机器号 加工时间」。第一道工序：<span class="math">k = 2</span>，接着 (1, 5) 和 (3, 4)，即 <span class="math">M<sub>1</sub></span> 做 5、<span class="math">M<sub>3</sub></span> 做 4。</li>
 <li>再往后：3 是第二道工序的 <span class="math">k</span>，接着三组 (5, 3)、(3, 3)、(5, 2)。就这样一组一组往后读。</li>
 </ul>
-<p>数据文件点这里下载，放到自己电脑上也能跑。</p>
-<p class="dlRow"><button type="button" class="btn" data-dl="MK01.txt">下载 MK01.txt</button><button type="button" class="btn" data-dl="MK02.txt">下载 MK02.txt</button></p>
 <p>所以读 MK 数据靠一个指针 <span class="math">i</span> 在数字流里走：读工件数、工序数、<span class="math">k</span>，再循环 <span class="math">k</span> 次读机器和时间。换行不重要，先把全部数字读成一个列表。</p>
 <p>存成 <code>jobs[j][op]</code>：工件 <span class="math">j</span> 某道工序（代码里下标叫 <code>op</code>）的可选列表，每项是 <code>(机器号, 时间)</code>，机器号减 1 从 0 开始。工件 1 第一道工序存成 <code>[(0, 5), (2, 4)]</code>。</p>
 <div class="tip warn"><b>常见错误：</b>忘了跳过第三个数，指针从 i=3 开始；机器号没减 1；数字用 int 读，MK02 第三个数是 3.5 会报错，要先 float 再 int。</div>`,
