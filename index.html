@@ -114,6 +114,7 @@
   .btn.primary:hover{background:var(--blue-deep)}
   .btn:disabled{opacity:.55;cursor:not-allowed}
   .btn.small{padding:5px 12px;font-size:13.5px;border-radius:9px}
+  .dlRow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 
   /* ---------- lesson ---------- */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 28px;box-shadow:var(--shadow)}
@@ -2301,6 +2302,15 @@ const MK02_DATA = `MK02_TXT = """10 6 3.5
 5 1 2 6 2 6 5 3 4 5 6 1 5 6 1 3 2 4 4 2 5 1 4 4 5 2 3 6 3 5 4 2 2 4 3 3
 6 1 4 3 6 5 3 4 6 2 4 6 6 3 6 1 2 5 6 3 1 4 4 6 3 6 5 3 6 4 1 1 5 2 4 5 5 3 3 6 3 2 6 3 5 6 5 6 1 5 6 1 3 2 4 4 2"""`;
 
+/* 算例下载：从上面内置的原文里取出 txt 内容，12-1、14-1 点按钮直接下载 */
+const rawTxt = s => s.slice(s.indexOf('"""') + 3, s.lastIndexOf('"""')) + "\n";
+const DATA_FILES = {
+  "eil51.txt": rawTxt(EIL51_DATA),
+  "berlin52.txt": rawTxt(BERLIN52_DATA),
+  "MK01.txt": rawTxt(MK01_DATA),
+  "MK02.txt": rawTxt(MK02_DATA),
+};
+
 const SHUFFLED_FN = `def shuffled(a):
     a = a[:]  # 先拷贝，打乱拷贝，不动原列表
     for i in range(len(a) - 1, 0, -1):
@@ -2892,6 +2902,8 @@ print("原路线：", route)
 </ul>
 <p>记住这组对应：<b>编码是解的写法，初始化是批量生成编码，交叉变异是改编码，选择是按评价留下好编码</b>。这正是总览里那条链的中间几环，后面每节都在往链上加一环。</p>
 <p>5 个城市只有 12 种不同环路，可以全试。51 个城市的排列数大到没法枚举，只能用启发式算法去找好路线，遗传算法就是其中一种，第 13 章讲。</p>
+<p>后面要用的真实数据是 eil51 和 berlin52 两个标准算例。数据文件点这里下载，放到自己电脑上也能跑。</p>
+<p class="dlRow"><button type="button" class="btn" data-dl="eil51.txt">下载 eil51.txt</button><button type="button" class="btn" data-dl="berlin52.txt">下载 berlin52.txt</button></p>
 <h2>tour_length：把手算写成代码</h2>
 <pre><code>def tour_length(tour, dist):
     total = 0
@@ -3473,6 +3485,8 @@ print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
 <li>每道工序先写可选机器数 <span class="math">k</span>，再写 <span class="math">k</span> 组「机器号 加工时间」。第一道工序：<span class="math">k = 2</span>，接着 (1, 5) 和 (3, 4)，即 <span class="math">M<sub>1</sub></span> 做 5、<span class="math">M<sub>3</sub></span> 做 4。</li>
 <li>再往后：3 是第二道工序的 <span class="math">k</span>，接着三组 (5, 3)、(3, 3)、(5, 2)。就这样一组一组往后读。</li>
 </ul>
+<p>数据文件点这里下载，放到自己电脑上也能跑。</p>
+<p class="dlRow"><button type="button" class="btn" data-dl="MK01.txt">下载 MK01.txt</button><button type="button" class="btn" data-dl="MK02.txt">下载 MK02.txt</button></p>
 <p>所以读 MK 数据靠一个指针 <span class="math">i</span> 在数字流里走：读工件数、工序数、<span class="math">k</span>，再循环 <span class="math">k</span> 次读机器和时间。换行不重要，先把全部数字读成一个列表。</p>
 <p>存成 <code>jobs[j][op]</code>：工件 <span class="math">j</span> 某道工序（代码里下标叫 <code>op</code>）的可选列表，每项是 <code>(机器号, 时间)</code>，机器号减 1 从 0 开始。工件 1 第一道工序存成 <code>[(0, 5), (2, 4)]</code>。</p>
 <div class="tip warn"><b>常见错误：</b>忘了跳过第三个数，指针从 i=3 开始；机器号没减 1；数字用 int 读，MK02 第三个数是 3.5 会报错，要先 float 再 int。</div>`,
@@ -5071,6 +5085,19 @@ $("menuBtn").onclick = () => {
   $("drawerMask").classList.add("show");
 };
 $("drawerMask").onclick = closeDrawer;
+
+/* 算例下载按钮（12-1、14-1 讲解里） */
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-dl]");
+  if (!btn || !DATA_FILES[btn.dataset.dl]) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([DATA_FILES[btn.dataset.dl]], {type:"text/plain;charset=utf-8"}));
+  a.download = btn.dataset.dl;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
 
 /* ================= 初始化 ================= */
 const restored = loadState();
