@@ -71,28 +71,6 @@
   }
   .brand b{font-size:19px;letter-spacing:.2px}
   .brand small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
-  .progressBox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:16px 0 6px}
-  .progressBox p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
-  .progressBox > p + p{margin-top:4px}
-  .progressTools{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
-  .progressTools p{margin-top:8px}
-  .progressTools .toolRow{display:flex;gap:6px;flex-wrap:wrap}
-  .progressTools button{
-    border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;
-    padding:4px 9px;font-size:12px;min-height:30px;
-  }
-  .progressTools button:hover{color:var(--blue-deep);border-color:var(--blue)}
-  .progressTools button.danger{color:var(--red);border-color:var(--red);font-weight:700}
-  .progressTools textarea{
-    width:100%;margin-top:8px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.5;
-    padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);
-    resize:vertical;word-break:break-all;
-  }
-  .progressTools .toolMsg{font-size:12px;margin-top:7px;line-height:1.55;display:none}
-  .progressTools .toolMsg.show{display:block}
-  .progressTools .toolMsg.ok{color:var(--green)}
-  .progressTools .toolMsg.no{color:var(--red)}
-  #storageNote.warnNote{color:var(--red);font-weight:600}
   .partTitle{
     margin:22px 0 4px;padding:9px 12px;border-radius:11px;background:var(--chip);
     font-size:14px;font-weight:800;color:var(--blue-deep);line-height:1.5;
@@ -360,25 +338,6 @@
     <div class="brand">
       <div class="mark">Py</div>
       <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 16 章 37 节</small></div>
-    </div>
-    <div class="progressBox">
-      <p>每节做完小测和编程题，目录里打勾。</p>
-      <p id="storageNote">进度和代码保存在这台设备的浏览器里，刷新后恢复。</p>
-      <div class="progressTools">
-        <div class="toolRow">
-          <button type="button" id="copyCodeBtn">复制进度码</button>
-          <button type="button" id="pasteCodeBtn">粘贴进度码恢复</button>
-          <button type="button" id="resetProgressBtn">重置进度</button>
-        </div>
-        <div id="restoreBox" style="display:none">
-          <textarea id="restoreInput" rows="3" placeholder="把之前复制的进度码（LP1. 开头）粘贴到这里" aria-label="粘贴进度码"></textarea>
-          <div class="toolRow" style="margin-top:6px">
-            <button type="button" id="doRestoreBtn">用这个进度码恢复</button>
-          </div>
-        </div>
-        <div class="toolMsg" id="toolMsg" role="status"></div>
-        <p>换设备时用进度码恢复。</p>
-      </div>
     </div>
     <nav id="toc"></nav>
     <p class="sideFoot">代码直接在浏览器里运行，不用装软件。</p>
@@ -4078,10 +4037,8 @@ const state = {
   running: false,
 };
 
-/* ================= 本机持久化 + 进度码兜底 =================
-   主方案：localStorage 自动保存，打开自动恢复。
-   兜底：进度码（LP1. + base64url），可复制到别处、粘贴恢复，
-   换设备 / 清缓存 / 环境禁止 localStorage 时都能用。 */
+/* ================= 本机持久化 =================
+   localStorage 自动保存，打开自动恢复。 */
 const STORAGE_KEY = "learnpython:v1";
 let storageOk = null;            // null 未测 / true 可用 / false 被禁止或写满
 let saveTimer = null;
@@ -4164,24 +4121,13 @@ function applySnapshot(s){
   }
   return true;
 }
-function updateStorageNote(){
-  const note = document.getElementById("storageNote");
-  if (!note) return;
-  if (storageOk === false){
-    note.textContent = "这个浏览器不允许本机保存，刷新后进度会丢。用「复制进度码」保存。";
-    note.classList.add("warnNote");
-  } else {
-    note.textContent = "进度和代码保存在这台设备的浏览器里，刷新后恢复。";
-    note.classList.remove("warnNote");
-  }
-}
 function saveState(immediate){
   const write = () => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
-      if (storageOk !== true){ storageOk = true; updateStorageNote(); }
+      storageOk = true;
     } catch (e) {
-      if (storageOk !== false){ storageOk = false; updateStorageNote(); }
+      storageOk = false;
     }
   };
   if (immediate){ write(); return; }
@@ -4199,22 +4145,6 @@ function loadState(){
     storageOk = false;
     return false;
   }
-}
-/* 进度码：JSON -> UTF-8 -> base64url，前缀 LP1. */
-function encodeProgressCode(){
-  const json = JSON.stringify(snapshot());
-  const b64 = btoa(unescape(encodeURIComponent(json)));
-  return "LP1." + b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function decodeProgressCode(text){
-  const t = String(text || "").trim().replace(/\s+/g, "");
-  if (!t.startsWith("LP1.")) throw new Error("不是进度码");
-  let b64 = t.slice(4).replace(/-/g, "+").replace(/_/g, "/");
-  while (b64.length % 4) b64 += "=";
-  const json = decodeURIComponent(escape(atob(b64)));
-  const s = JSON.parse(json);
-  if (!applySnapshot(s)) throw new Error("进度码内容不对");
-  return s;
 }
 
 const $ = id => document.getElementById(id);
@@ -5142,97 +5072,8 @@ $("menuBtn").onclick = () => {
 };
 $("drawerMask").onclick = closeDrawer;
 
-/* ================= 进度工具：进度码 / 重置 ================= */
-function toolMsg(text, ok){
-  const el = $("toolMsg");
-  el.textContent = text;
-  el.className = "toolMsg show " + (ok ? "ok" : "no");
-}
-$("copyCodeBtn").onclick = async () => {
-  state.code[codeKey(state.editorTab)] = editor.value;
-  saveState(true);
-  const code = encodeProgressCode();
-  try {
-    await navigator.clipboard.writeText(code);
-    toolMsg("进度码已复制。存到备忘录或发给自己，换设备时粘贴恢复即可。", true);
-  } catch (e) {
-    const box = $("restoreBox"), input = $("restoreInput");
-    box.style.display = "";
-    input.value = code;
-    input.focus();
-    input.select();
-    toolMsg("自动复制没成功，进度码已填在下面，手动全选复制即可。", false);
-  }
-};
-$("pasteCodeBtn").onclick = () => {
-  const box = $("restoreBox");
-  const show = box.style.display === "none";
-  box.style.display = show ? "" : "none";
-  if (show) $("restoreInput").focus();
-};
-$("doRestoreBtn").onclick = () => {
-  try {
-    decodeProgressCode($("restoreInput").value);
-  } catch (e) {
-    toolMsg("这个进度码读不出来，检查一下有没有复制完整（应以 LP1. 开头）。原来的进度没有被改动。", false);
-    return;
-  }
-  saveState(true);
-  editor.value = getCode(state.editorTab);
-  refreshEditor();
-  renderLesson();
-  showOutput('<span class="placeholder">进度已恢复。点「运行」后，结果会显示在这里。</span>');
-  document.body.dataset.mtab = "learn";
-  syncMobileTabs();
-  closeDrawer();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  toolMsg("进度恢复成功，已回到上次学到的那一节。", true);
-};
-let resetArmed = false, resetTimer = null;
-$("resetProgressBtn").onclick = () => {
-  const btn = $("resetProgressBtn");
-  if (!resetArmed){
-    resetArmed = true;
-    btn.textContent = "确认清空全部进度？再点一次";
-    btn.classList.add("danger");
-    toolMsg("这会清掉已完成的小节和写过的全部代码，清掉后找不回来。想留底先复制一份进度码。", false);
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => {
-      resetArmed = false;
-      btn.textContent = "重置进度";
-      btn.classList.remove("danger");
-    }, 5000);
-    return;
-  }
-  clearTimeout(resetTimer);
-  resetArmed = false;
-  btn.textContent = "重置进度";
-  btn.classList.remove("danger");
-  try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 环境禁止时忽略 */ }
-  state.idx = 0;
-  state.editorTab = "example";
-  state.code = {};
-  state.doneQuiz = new Set();
-  state.doneTask = new Set();
-  state.hintLevel = {};
-  state.answerShown = new Set();
-  state.quizPicked = {};
-  state.quizFill = {};
-  editor.value = getCode("example");
-  refreshEditor();
-  renderLesson();
-  showOutput('<span class="placeholder">点「运行」后，结果会显示在这里。</span>');
-  document.body.dataset.mtab = "learn";
-  syncMobileTabs();
-  closeDrawer();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  saveState(true);
-  toolMsg("进度已重置，从第 1 节重新开始。", true);
-};
-
 /* ================= 初始化 ================= */
 const restored = loadState();
-updateStorageNote();
 editor.value = getCode(state.editorTab);
 refreshEditor();
 renderLesson();
