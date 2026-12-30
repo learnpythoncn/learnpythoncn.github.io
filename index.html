@@ -35,6 +35,12 @@
   }
   button{font:inherit;cursor:pointer;min-height:2.25rem}
   code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em;background:var(--chip);padding:.08em .38em;border-radius:6px}
+  /* 公式排版：讲解正文里的数学符号套这个，代码里的变量名不套 */
+  .math{font-family:Georgia,"Times New Roman","Noto Serif SC",serif;font-style:italic;font-size:1.05em;letter-spacing:.01em;padding:0 .05em}
+  .math sub,.math sup{font-size:.66em;line-height:0}
+  .math sub{vertical-align:-.2em}
+  .math sup{vertical-align:.58em}
+  .math .rm{font-style:normal}
   a{color:var(--blue)}
 
   /* ---------- layout ---------- */
@@ -2624,7 +2630,7 @@ CHAPTERS.push(
 <tr><td><b>1 读数据</b></td><td>把 txt 算例读成 Python 数据</td><td>读 TSPLIB 坐标，算距离矩阵（12-2）</td><td>读 MK 格式：工件、工序、可选机器（14-1）</td></tr>
 <tr><td><b>2 编码</b></td><td>把一个解写成算法能操作的数据</td><td>城市排列，一个排列就是一条路线（12-1）</td><td>双层编码：选机器 + 工序排序（14-2）</td></tr>
 <tr><td><b>3 初始化</b></td><td>批量生成第一批解，组成种群</td><td>随机路线 + 最近邻路线（12-3）</td><td>随机选机器 + 随机排序（15-1）</td></tr>
-<tr><td><b>4 评价</b></td><td>算每个解有多好（适应度）</td><td><code>tour_length</code> 算路线总长度</td><td><code>decode</code> 解码排程，算 makespan（14-2）</td></tr>
+<tr><td><b>4 评价</b></td><td>算每个解有多好（适应度）</td><td><code>tour_length</code> 算路线总长度</td><td><code>decode</code> 解码排程，算 <span class="math">C<sub class="rm">max</sub></span>（14-2）</td></tr>
 <tr><td><b>5 选择/交叉/变异</b></td><td>留好的、拼新的、随机改一点，改完必须仍然合法</td><td>锦标赛选择、OX 交叉、交换/逆序变异（13-1、13-2）</td><td>锦标赛选择、POX 交叉等（15-1）</td></tr>
 <tr><td><b>6 迭代</b></td><td>重复评价和生成子代很多代，记下每代最优</td><td><code>run_tsp</code> 主循环（13-3）</td><td><code>run_fjsp</code> 主循环（15-2）</td></tr>
 <tr><td><b>7 可视化</b></td><td>把结果画出来，看对不对、好不好</td><td>路径图 + 收敛曲线</td><td>甘特图 + 收敛曲线</td></tr>
@@ -2635,7 +2641,7 @@ CHAPTERS.push(
 <tr><th></th><th>TSP</th><th>FJSP</th></tr>
 <tr><td><b>要决定什么</b></td><td>城市的访问顺序</td><td>每道工序上哪台机器 + 加工顺序</td></tr>
 <tr><td><b>约束</b></td><td>每个城市恰好走一次，最后回起点</td><td>同工件工序有先后；同一台机器同时只能加工一道工序；每道工序只能选它可选的机器</td></tr>
-<tr><td><b>目标</b></td><td>路线总长度最小</td><td>makespan 最小（全部工件完工的时刻）</td></tr>
+<tr><td><b>目标</b></td><td>路线总长度最小</td><td><span class="math">C<sub class="rm">max</sub></span> 最小（全部工件完工的时刻，代码里变量叫 <code>makespan</code>）</td></tr>
 </table>
 <p>TSP 只定顺序，所以编码一层排列就够，评价直接算长度。FJSP 多了选机器和两条时间约束，编码变双层，评价前必须先解码、排成一张时间表。这正是"调度"比"排序"难的地方，也是第 14、15 章每一步都要多想一层的原因。先用 TSP 把链条走通，再到 FJSP 看每一环怎么变复杂，就是这一篇的学法。</p>
 <h2>怎么学这一篇</h2>
@@ -2907,7 +2913,7 @@ print("原路线：", route)
   id:"12-1", title:"TSP 是什么：先手算一条路线",
   goal:"知道 TSP 要找什么；明白城市排列就是编码、算总长度就是评价，并会手算一条路线。",
   body:`
-<p>TSP（旅行商问题）：给 n 个城市和两两之间的距离，找一条最短的环路——每个城市恰好走一次，最后回到起点。</p>
+<p>TSP（旅行商问题）：给 <span class="math">n</span> 个城市和两两之间的距离，找一条最短的环路——每个城市恰好走一次，最后回到起点。</p>
 <h2>5 个城市手算</h2>
 <p>城市坐标：0 号 (0,0)、1 号 (3,0)、2 号 (3,4)、3 号 (0,4)、4 号 (1,2)。距离取整后：</p>
 <table>
@@ -2939,6 +2945,7 @@ print("原路线：", route)
         b = tour[(i + 1) % len(tour)]
         total += dist[a][b]
     return total</code></pre>
+<p>写成公式：路线依次经过城市 <span class="math">c<sub>0</sub>, c<sub>1</sub>, …, c<sub>n−1</sub></span>，<span class="math">d(a, b)</span> 表示城市 <span class="math">a</span> 到 <span class="math">b</span> 的距离，总长度 <span class="math">L = ∑<sup>n−2</sup><sub>i=0</sub> d(c<sub>i</sub>, c<sub>i+1</sub>) + d(c<sub>n−1</sub>, c<sub>0</sub>)</span>，最后一项是回程段。代码里就是把这串加法逐段累加到 <code>total</code>。</p>
 <p>关键是 <code>(i + 1) % len(tour)</code>：i 走到最后一个位置时，i+1 除以长度取余数变回 0，正好接回起点。漏掉回程段是新手最常见的错，结果会偏小。</p>
 <p><code>dist[a][b]</code> 是距离矩阵：先选行 a，再选列 b。下一节算这个矩阵。</p>
 <div class="tip warn"><b>常见错误：</b>城市编号在代码里从 0 开始；路线里每个城市只能出现一次，重复或漏掉都不是合法路线。</div>`,
@@ -3009,18 +3016,18 @@ NODE_COORD_SECTION
 EOF</code></pre>
 <ul>
 <li>前五行是说明：名字、城市数 51、距离类型 EUC_2D。</li>
-<li><code>NODE_COORD_SECTION</code> 之后才是坐标，每行「编号 x y」。</li>
+<li><code>NODE_COORD_SECTION</code> 之后才是坐标，每行「编号 <span class="math">x</span> <span class="math">y</span>」。</li>
 <li><code>EOF</code> 表示结束。</li>
 </ul>
 <p>编号从 1 开始，存进列表后下标从 0 开始：1 号城市是 <code>coords[0] = (37, 52)</code>。后面路线里写的都是下标。</p>
 <h2>parse_tsplib 怎么读</h2>
-<p>用一个开关 <code>on</code>：没读到 <code>NODE_COORD_SECTION</code> 时跳过；读到后每行拆开取 x、y；遇到 EOF 停。坐标用 <code>float()</code> 转，因为 berlin52 的坐标带小数。</p>
+<p>用一个开关 <code>on</code>：没读到 <code>NODE_COORD_SECTION</code> 时跳过；读到后每行拆开取 <span class="math">x</span>、<span class="math">y</span>；遇到 EOF 停。坐标用 <code>float()</code> 转，因为 berlin52 的坐标带小数。</p>
 <h2>距离怎么算</h2>
-<p>EUC_2D 是欧氏距离四舍五入取整。1 号 (37,52) 到 2 号 (49,49)：横差 12、纵差 3，距离是 √(12²+3²)=√153≈12.37，取整 12。</p>
+<p>EUC_2D 是欧氏距离四舍五入取整。1 号 (37,52) 到 2 号 (49,49)：横差 12、纵差 3，距离是 <span class="math">√(12<sup>2</sup> + 3<sup>2</sup>) = √153 ≈ 12.37</span>，取整 12。</p>
 <pre><code>d = math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
 距离 = int(d + 0.5)</code></pre>
 <p>不取整的话，结果和已知最优 426 对不上，没法判断算法好坏。</p>
-<p><code>build_dist</code> 两层循环算出 51×51 的矩阵，<code>dist[i][j]</code> 是 i 到 j 的距离。对角线是 0，矩阵左右对称。</p>
+<p><code>build_dist</code> 两层循环算出 51×51 的矩阵，<code>dist[i][j]</code> 是城市 <span class="math">i</span> 到城市 <span class="math">j</span> 的距离。对角线是 0，矩阵左右对称。</p>
 <div class="tip warn"><b>常见错误：</b>把编号当下标用（差一位）；坐标用 int() 转，遇到 berlin52 的小数直接报错。</div>`,
   example:`import math
 
@@ -3291,7 +3298,7 @@ p2 = [4, 3, 2, 1, 0]
 前半取 p1、后半取 p2：[0, 1, 2, 1, 0]</code></pre>
 <p>1 和 0 出现两次，3 和 4 没了。这样的路线不合法。</p>
 <h2>OX：截一段，其余按另一个父代的顺序填</h2>
-<p>还是上面两个父代，选片段位置 a=1、b=2，一步步来：</p>
+<p>还是上面两个父代，选片段位置 <span class="math">a = 1</span>、<span class="math">b = 2</span>，一步步来：</p>
 <table>
 <tr><th>步</th><th>child</th></tr>
 <tr><td>先放 p1 的 1..2 段</td><td>[-1, 1, 2, -1, -1]</td></tr>
@@ -3310,7 +3317,7 @@ p2 = [4, 3, 2, 1, 0]
             child[i] = fill[k]
             k += 1
     return child</code></pre>
-<p>a、b 由调用方随机选。片段越长，子代越像 p1。</p>
+<p><span class="math">a</span>、<span class="math">b</span> 由调用方随机选。片段越长，子代越像 p1。</p>
 <h2>变异：小改动</h2>
 <ul>
 <li>交换变异：随机选两个位置交换。</li>
@@ -3400,7 +3407,7 @@ print("子代原样：", child)
 </ul>
 <h2>history 和收敛曲线</h2>
 <p>每代把当前最优长度记进 <code>history</code>。示例最后打印 <code>@@HISTORY@@</code> 和 <code>@@TOUR@@</code> 两行标记，网页据此画收敛曲线和路径图，标记行不显示在输出里。曲线先陡后平是正常样子：前期改进快，后期靠变异慢慢磨。</p>
-<p>和最优的差距这样算：<code>(best_len - 426) / 426 * 100</code>，单位是百分比。</p>
+<p>和最优的差距这样算：<span class="math">(L<sub class="rm">best</sub> − 426) / 426 × 100%</span>，其中 <span class="math">L<sub class="rm">best</sub></span> 是跑出的最优长度，代码里变量叫 <code>best_len</code>。</p>
 <div class="tip warn"><b>常见错误：</b>pop 排序后 fits 没跟着排；history 记的是本代 fits[0] 而不是历史最优，曲线会上下跳；新种群数量没填满 pop_size。</div>`,
   example:`import math
 import random
@@ -3491,28 +3498,28 @@ print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
 { title:"FJSP 入门", part:2, lessons:[
 {
   id:"14-1", title:"FJSP 是什么，读 MK 数据",
-  goal:"知道工件、工序、可选机器、makespan 是什么，能把 MK01 读成工序数据。",
+  goal:"知道工件、工序、可选机器和 <span class='math'>C<sub class='rm'>max</sub></span> 是什么，能把 MK01 读成工序数据。",
   body:`
-<p>FJSP（柔性作业车间调度）：有 n 个工件、m 台机器。每个工件要依次做几道工序，顺序不能变；每道工序可以在几台机器里选一台，加工时间不同。一台机器同一时间只能做一道工序。目标：全部做完的时间（makespan）最小。</p>
+<p>FJSP（柔性作业车间调度）：有 <span class="math">n</span> 个工件、<span class="math">m</span> 台机器。每个工件要依次做几道工序，顺序不能变；每道工序可以在几台机器里选一台，加工时间不同。一台机器同一时间只能做一道工序。目标：全部工件完工的时刻最小。工件 <span class="math">j</span> 的完工时间记作 <span class="math">C<sub>j</sub></span>，全部完工时刻就是 <span class="math">C<sub class="rm">max</sub> = <span class="rm">max</span><sub>j</sub> C<sub>j</sub></span>，代码里这个变量叫 <code>makespan</code>。</p>
 <h2>2 个工件的小例子</h2>
 <table>
 <tr><th>工件</th><th>工序 1</th><th>工序 2</th></tr>
-<tr><td>工件 1</td><td>M1 做 3，或 M2 做 5</td><td>M2 做 2</td></tr>
-<tr><td>工件 2</td><td>M1 做 4</td><td>M1 做 2，或 M2 做 3</td></tr>
+<tr><td>工件 1</td><td><span class="math">M<sub>1</sub></span> 做 3，或 <span class="math">M<sub>2</sub></span> 做 5</td><td><span class="math">M<sub>2</sub></span> 做 2</td></tr>
+<tr><td>工件 2</td><td><span class="math">M<sub>1</sub></span> 做 4</td><td><span class="math">M<sub>1</sub></span> 做 2，或 <span class="math">M<sub>2</sub></span> 做 3</td></tr>
 </table>
 <p>要定两件事：每道工序用哪台机器，工序之间谁先谁后。下一节用这个例子手算排程。这一节先读真实数据。</p>
 <h2>MK 算例格式，逐段看</h2>
-<p>用 Brandimarte 标准算例 MK01（10 工件、6 机器、55 道工序，已知最优 makespan 40）和 MK02（10 工件、6 机器、58 道工序，最优 26）。MK01 开头：</p>
+<p>用 Brandimarte 标准算例 MK01（10 工件、6 机器、55 道工序，已知最优 <span class="math">C<sub class="rm">max</sub> = 40</span>）和 MK02（10 工件、6 机器、58 道工序，最优 26）。MK01 开头：</p>
 <pre><code>10 6 2
 6 2 1 5 3 4 3 5 3 3 5 2 1 ...</code></pre>
 <ul>
 <li>第一行：工件数 10、机器数 6、平均可选机器数 2（第三个数不用）。</li>
 <li>之后每行一个工件。工件 1 那行第一个数 6：它有 6 道工序。</li>
-<li>每道工序先写可选机器数 k，再写 k 组「机器号 加工时间」。第一道工序：k=2，接着 (1, 5) 和 (3, 4)，即 M1 做 5、M3 做 4。</li>
-<li>再往后：3 是第二道工序的 k，接着三组 (5, 3)、(3, 3)、(5, 2)。就这样一组一组往后读。</li>
+<li>每道工序先写可选机器数 <span class="math">k</span>，再写 <span class="math">k</span> 组「机器号 加工时间」。第一道工序：<span class="math">k = 2</span>，接着 (1, 5) 和 (3, 4)，即 <span class="math">M<sub>1</sub></span> 做 5、<span class="math">M<sub>3</sub></span> 做 4。</li>
+<li>再往后：3 是第二道工序的 <span class="math">k</span>，接着三组 (5, 3)、(3, 3)、(5, 2)。就这样一组一组往后读。</li>
 </ul>
-<p>所以读 MK 数据靠一个指针 i 在数字流里走：读工件数、工序数、k，再循环 k 次读机器和时间。换行不重要，先把全部数字读成一个列表。</p>
-<p>存成 <code>jobs[j][op]</code>：工件 j 第 op 道工序的可选列表，每项是 <code>(机器号, 时间)</code>，机器号减 1 从 0 开始。工件 1 第一道工序存成 <code>[(0, 5), (2, 4)]</code>。</p>
+<p>所以读 MK 数据靠一个指针 <span class="math">i</span> 在数字流里走：读工件数、工序数、<span class="math">k</span>，再循环 <span class="math">k</span> 次读机器和时间。换行不重要，先把全部数字读成一个列表。</p>
+<p>存成 <code>jobs[j][op]</code>：工件 <span class="math">j</span> 某道工序（代码里下标叫 <code>op</code>）的可选列表，每项是 <code>(机器号, 时间)</code>，机器号减 1 从 0 开始。工件 1 第一道工序存成 <code>[(0, 5), (2, 4)]</code>。</p>
 <div class="tip warn"><b>常见错误：</b>忘了跳过第三个数，指针从 i=3 开始；机器号没减 1；数字用 int 读，MK02 第三个数是 3.5 会报错，要先 float 再 int。</div>`,
   example:`import random
 
@@ -3572,33 +3579,33 @@ print("工件 1 第一道工序可选：", jobs[0][0])
 },
 {
   id:"14-2", title:"双层编码与解码排程",
-  goal:"会用机器选择加工序排序表示一个 FJSP 解，会解码算出 makespan。",
+  goal:"会用机器选择加工序排序表示一个 FJSP 解，会解码算出 <span class='math'>C<sub class='rm'>max</sub></span>。",
   body:`
 <p>FJSP 的解要定两件事，所以编码也分两层。用上一节 2 工件例子：</p>
 <pre><code>jobs = [[[(0, 3), (1, 5)], [(1, 2)]],
         [[(0, 4)], [(0, 2), (1, 3)]]]</code></pre>
-<h2>ms：机器选择</h2>
-<p>把所有工序按工件顺序排平：工件 1 工序 1、工件 1 工序 2、工件 2 工序 1、工件 2 工序 2。ms 每位写选可选列表里的第几个：</p>
+<h2><span class="math">MS</span>：机器选择</h2>
+<p>把所有工序按工件顺序排平：工件 1 工序 1、工件 1 工序 2、工件 2 工序 1、工件 2 工序 2。<span class="math">MS</span> 每位写选可选列表里的第几个（代码里变量叫 <code>ms</code>）：</p>
 <pre><code>ms = [0, 0, 0, 1]
 工件1工序1 选第 0 个：M1 做 3
 工件1工序2 选第 0 个：M2 做 2
 工件2工序1 选第 0 个：M1 做 4
 工件2工序2 选第 1 个：M2 做 3</code></pre>
-<p>注意 ms 里写的是可选列表的下标，不是机器号。</p>
-<h2>os_seq：工序排序</h2>
-<p>os_seq 是工件号组成的序列，工件 j 出现几次等于它的工序数，第 k 次出现表示它的第 k 道工序。上面两个工件各 2 道工序，os_seq 长 4，如 <code>[0, 1, 0, 1]</code> 表示先排工件 1 工序 1，再排工件 2 工序 1，再排工件 1 工序 2，最后工件 2 工序 2。</p>
-<h2>解码：按 os_seq 逐道排</h2>
-<p>每道工序的开始时间 = max(本工件上一道工序结束时间, 所选机器空闲时间)。两个约束都要满足：工序顺序不能乱，机器不能同时做两道。</p>
+<p>注意 <span class="math">MS</span> 里写的是可选列表的下标，不是机器号。</p>
+<h2><span class="math">OS<sub class="rm">seq</sub></span>：工序排序</h2>
+<p><span class="math">OS<sub class="rm">seq</sub></span>（代码里变量叫 <code>os_seq</code>）是工件号组成的序列，工件 <span class="math">j</span> 出现几次等于它的工序数，第 <span class="math">k</span> 次出现表示它的第 <span class="math">k</span> 道工序。上面两个工件各 2 道工序，<span class="math">OS<sub class="rm">seq</sub></span> 长 4，如 <code>[0, 1, 0, 1]</code> 表示先排工件 1 工序 1，再排工件 2 工序 1，再排工件 1 工序 2，最后工件 2 工序 2。</p>
+<h2>解码：按 <span class="math">OS<sub class="rm">seq</sub></span> 逐道排</h2>
+<p>每道工序的开始时间取两个时间的较大者。工件就绪时间（上一道工序结束的时刻）记作 <span class="math">r</span>，所选机器空闲时间记作 <span class="math">a</span>，开始时间 <span class="math">s = <span class="rm">max</span>{r, a}</span>。两个约束都要满足：工序顺序不能乱，机器不能同时做两道。</p>
 <table>
-<tr><th>步</th><th>工序</th><th>机器</th><th>开始 = max(工件就绪, 机器空闲)</th><th>结束</th></tr>
-<tr><td>1</td><td>工件 1 工序 1</td><td>M1</td><td>max(0, 0) = 0</td><td>3</td></tr>
-<tr><td>2</td><td>工件 2 工序 1</td><td>M1</td><td>max(0, 3) = 3</td><td>7</td></tr>
-<tr><td>3</td><td>工件 1 工序 2</td><td>M2</td><td>max(3, 0) = 3</td><td>5</td></tr>
-<tr><td>4</td><td>工件 2 工序 2</td><td>M2</td><td>max(7, 5) = 7</td><td>10</td></tr>
+<tr><th>步</th><th>工序</th><th>机器</th><th>开始 <span class="math">s = <span class="rm">max</span>{r, a}</span></th><th>结束</th></tr>
+<tr><td>1</td><td>工件 1 工序 1</td><td><span class="math">M<sub>1</sub></span></td><td><span class="math"><span class="rm">max</span>{0, 0} = 0</span></td><td>3</td></tr>
+<tr><td>2</td><td>工件 2 工序 1</td><td><span class="math">M<sub>1</sub></span></td><td><span class="math"><span class="rm">max</span>{0, 3} = 3</span></td><td>7</td></tr>
+<tr><td>3</td><td>工件 1 工序 2</td><td><span class="math">M<sub>2</sub></span></td><td><span class="math"><span class="rm">max</span>{3, 0} = 3</span></td><td>5</td></tr>
+<tr><td>4</td><td>工件 2 工序 2</td><td><span class="math">M<sub>2</sub></span></td><td><span class="math"><span class="rm">max</span>{7, 5} = 7</span></td><td>10</td></tr>
 </table>
-<p>makespan 是 10。代码里维护三个列表：<code>count</code> 记每个工件排到第几道，<code>job_ready</code> 记工件就绪时间，<code>machine_ready</code> 记机器空闲时间。还有 <code>offsets</code>：每个工件第一道工序在 ms 里的位置，工件 1 是 0，工件 2 是 2。</p>
+<p><span class="math">C<sub class="rm">max</sub> = 10</span>。代码里维护三个列表：<code>count</code> 记每个工件排到第几道，<code>job_ready</code> 记工件就绪时间，<code>machine_ready</code> 记机器空闲时间。还有 <code>offsets</code>：每个工件第一道工序在 <span class="math">MS</span> 里的位置，工件 1 是 0，工件 2 是 2。</p>
 <p>示例最后打印 <code>@@GANTT@@</code> 标记行，网页据此画甘特图。</p>
-<div class="tip warn"><b>常见错误：</b>ms 里填机器号而不是可选列表下标；开始时间只看机器空闲、忘了工件上一道工序；count 忘了加 1。</div>`,
+<div class="tip warn"><b>常见错误：</b><span class="math">MS</span> 里填机器号而不是可选列表下标；开始时间只看机器空闲、忘了工件上一道工序；count 忘了加 1。</div>`,
   example:DECODE_FN + `
 jobs = [[[(0, 3), (1, 5)], [(1, 2)]],
         [[(0, 4)], [(0, 2), (1, 3)]]]
@@ -3618,7 +3625,7 @@ print("@@GANTT@@ " + str(makespan) + " | " + ";".join(
     answer:1,
     explain:"开始 = max(3, 5) = 5，结束 = 5 + 2 = 7。两个约束都要等。" },
   task:{
-    prompt:`<p>补全 <code>decode</code> 的循环体。小例子就是讲解里那个，makespan 应为 10。</p>`,
+    prompt:`<p>补全 <code>decode</code> 的循环体。小例子就是讲解里那个，<span class="math">C<sub class="rm">max</sub> = 10</span>。</p>`,
     starter:`def decode(jobs, n_machines, ms, os_seq):
     offsets = []
     s = 0
@@ -3662,16 +3669,16 @@ print(schedule)
 { title:"FJSP 遗传算法", part:2, lessons:[
 {
   id:"15-1", title:"初始化与算子：为什么这样才合法",
-  goal:"会生成随机个体，会做 ms 交叉、POX 交叉和两种变异，并知道它们为什么不破坏合法性。",
+  goal:"会生成随机个体，会做 <span class='math'>MS</span> 交叉、POX 交叉和两种变异，并知道它们为什么不破坏合法性。",
   body:`
-<p>TSP 的算子不能直接搬过来：os_seq 里工件号重复出现，OX 截段填空会把出现次数弄乱；ms 每位的取值范围还各不相同。这一节给两层编码各配算子。</p>
+<p>TSP 的算子不能直接搬过来：<span class="math">OS<sub class="rm">seq</sub></span> 里工件号重复出现，OX 截段填空会把出现次数弄乱；<span class="math">MS</span> 每位的取值范围还各不相同。这一节给两层编码各配算子。</p>
 <h2>初始化</h2>
 <ul>
-<li><code>flat</code>：所有工序的可选列表排成一列，和 ms 一一对应。</li>
-<li>ms：一半个体每道工序选加工时间最短的机器，另一半随机选。和 TSP 放几条最近邻路线是一个道理：保质量加保多样性。</li>
-<li>os_seq：先拼出每个工件号出现工序数次的序列，再打乱。打乱不改变出现次数，合法性自动满足。</li>
+<li><code>flat</code>：所有工序的可选列表排成一列，和 <span class="math">MS</span> 一一对应。</li>
+<li><span class="math">MS</span>：一半个体每道工序选加工时间最短的机器，另一半随机选。和 TSP 放几条最近邻路线是一个道理：保质量加保多样性。</li>
+<li><span class="math">OS<sub class="rm">seq</sub></span>：先拼出每个工件号出现工序数次的序列，再打乱。打乱不改变出现次数，合法性自动满足。</li>
 </ul>
-<h2>ms 交叉：逐位取父代</h2>
+<h2><span class="math">MS</span> 交叉：逐位取父代</h2>
 <pre><code>p1 = [0, 1, 0, 1]
 p2 = [1, 1, 0, 0]
 choices = [0, 1, 1, 0]   # 0 取 p1，1 取 p2
@@ -3689,10 +3696,10 @@ choices = [0, 1, 1, 0]   # 0 取 p1，1 取 p2
 <p>每个工件出现次数不变，因为 keep 工件的位置和数量来自 p1，其余工件的数量来自 p2，两边次数本来就对。</p>
 <h2>变异</h2>
 <ul>
-<li>ms 变异：随机选一位，换成该工序另一个可选下标。范围是 <code>0 到 len(flat[pos]) - 1</code>，不能乱填。</li>
-<li>os_seq 变异：交换两个位置。出现次数不变，合法。</li>
+<li><span class="math">MS</span> 变异：随机选一位，换成该工序另一个可选下标。范围是 <code>0 到 len(flat[pos]) - 1</code>，不能乱填。</li>
+<li><span class="math">OS<sub class="rm">seq</sub></span> 变异：交换两个位置。出现次数不变，合法。</li>
 </ul>
-<div class="tip warn"><b>常见错误：</b>ms 变异填了超出可选列表长度的下标，解码直接越界；POX 的 fill 忘了排除 keep 工件。</div>`,
+<div class="tip warn"><b>常见错误：</b><span class="math">MS</span> 变异填了超出可选列表长度的下标，解码直接越界；POX 的 fill 忘了排除 keep 工件。</div>`,
   example:`import random
 
 ` + MK01_DATA + `
@@ -3754,18 +3761,18 @@ print(child)
 <p>主循环和 TSP 一模一样，只是零件换了：</p>
 <table>
 <tr><th></th><th>TSP</th><th>FJSP</th></tr>
-<tr><td>个体</td><td>路线排列</td><td>(ms, os_seq) 元组</td></tr>
-<tr><td>适应度</td><td>tour_length</td><td>decode 的 makespan</td></tr>
+<tr><td>个体</td><td>路线排列</td><td>(<span class="math">MS</span>, <span class="math">OS<sub class="rm">seq</sub></span>) 元组</td></tr>
+<tr><td>适应度</td><td><code>tour_length</code></td><td><code>decode</code> 算出的 <span class="math">C<sub class="rm">max</sub></span></td></tr>
 <tr><td>初始化</td><td>最近邻 + 随机</td><td>一半选最短时间机器 + 随机排序</td></tr>
-<tr><td>交叉</td><td>OX</td><td>ms 逐位取 + POX</td></tr>
+<tr><td>交叉</td><td>OX</td><td><span class="math">MS</span> 逐位取 + POX</td></tr>
 <tr><td>变异</td><td>交换、逆序</td><td>换机器、交换位置</td></tr>
 </table>
 <p>选择还是锦标赛，精英还是放最优拷贝。参数：种群 60、200 代、交叉率 0.9、两种变异各 0.3 概率、种子 1。</p>
-<p>注意个体是元组，拷贝时两层都要拷：<code>(best[0][:], best[1][:])</code>。只拷外层，ms 和 os_seq 还是和原个体共用。</p>
+<p>注意个体是元组，拷贝时两层都要拷：<code>(best[0][:], best[1][:])</code>。只拷外层，<span class="math">MS</span> 和 <span class="math">OS<sub class="rm">seq</sub></span> 还是和原个体共用。</p>
 <h2>一代里发生什么</h2>
-<p>假设某代 fits 最小是 48。评价后 pop 按 makespan 排好，best 记下 48 对应的个体，history 追加 48。下一代第一个位置放这个个体的拷贝，其余 59 个位置逐个生成：锦标赛抽父代，ms 逐位拼、os_seq 用 POX 拼，再以 0.3 概率换一台机器、0.3 概率交换两个位置。下一代评价时，精英保证最优不超过 48；子代里若有 45，best 就更新成 45。</p>
-<p>示例跑 MK01，打印 makespan、和最优 40 的差距，并画收敛曲线和甘特图。甘特图横轴是时间，每行一台机器，条里的数字是工件号。同色条是同一工件，它的工序从左到右依次出现。</p>
-<div class="tip warn"><b>常见错误：</b>适应度取 decode 返回的 schedule 而不是 makespan；keep 每次生成子代要重新随机选一半工件。</div>`,
+<p>假设某代 fits 最小是 48。评价后 pop 按 <span class="math">C<sub class="rm">max</sub></span> 排好，best 记下 48 对应的个体，history 追加 48。下一代第一个位置放这个个体的拷贝，其余 59 个位置逐个生成：锦标赛抽父代，<span class="math">MS</span> 逐位拼、<span class="math">OS<sub class="rm">seq</sub></span> 用 POX 拼，再以 0.3 概率换一台机器、0.3 概率交换两个位置。下一代评价时，精英保证最优不超过 48；子代里若有 45，best 就更新成 45。</p>
+<p>示例跑 MK01，打印 <span class="math">C<sub class="rm">max</sub></span>、和最优 40 的差距，并画收敛曲线和甘特图。甘特图横轴是时间，每行一台机器，条里的数字是工件号。同色条是同一工件，它的工序从左到右依次出现。</p>
+<div class="tip warn"><b>常见错误：</b>适应度取 <code>decode</code> 返回的 <code>schedule</code> 而不是 <span class="math">C<sub class="rm">max</sub></span>；keep 每次生成子代要重新随机选一半工件。</div>`,
   example:`import random
 
 ` + MK01_DATA + `
@@ -4218,6 +4225,15 @@ const $ = id => document.getElementById(id);
 const editor = $("editor"), highlight = $("highlight"), lineNums = $("lineNums"), output = $("output");
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+/* 小测题干/选项/讲解是纯文本：先转义，再把数学符号换成公式排版，代码片段原样保留 */
+function fmtMath(s){
+  return esc(s)
+    .replace(/os_seq/g, '<span class="math">OS<sub class="rm">seq</sub></span>')
+    .replace(/makespan/g, '<span class="math">C<sub class="rm">max</sub></span>')
+    .replace(/\bM(\d+)\b/g, '<span class="math">M<sub>$1</sub></span>')
+    .replace(/\bk=(\d+)/g, '<span class="math">k = $1</span>')
+    .replace(/max\(([\d.]+), ([\d.]+)\)/g, '<span class="math"><span class="rm">max</span>{$1, $2}</span>');
+}
 function cur(){ return LESSONS[state.idx]; }
 function codeKey(tab){ return tab === "playground" ? "playground" : cur().id + ":" + tab; }
 function defaultCode(tab){
@@ -4345,20 +4361,20 @@ function renderQuiz(){
   box.innerHTML = "";
   const q = document.createElement("div");
   q.className = "quizQ";
-  q.textContent = quiz.q;
+  q.innerHTML = fmtMath(quiz.q);
   box.appendChild(q);
   const fb = document.createElement("div");
   fb.className = "feedback";
   const showFeedback = ok => {
     fb.className = "feedback show " + (ok ? "ok" : "no");
-    fb.innerHTML = (ok ? "<b>答对了！</b>" : "<b>还差一点。</b>") + esc(quiz.explain);
+    fb.innerHTML = (ok ? "<b>答对了！</b>" : "<b>还差一点。</b>") + fmtMath(quiz.explain);
   };
   if (quiz.type === "choice"){
     const keys = ["A", "B", "C", "D"];
     quiz.options.forEach((opt, i) => {
       const btn = document.createElement("button");
       btn.className = "opt";
-      btn.innerHTML = '<span class="key">' + keys[i] + "</span><span>" + esc(opt) + "</span>";
+      btn.innerHTML = '<span class="key">' + keys[i] + "</span><span>" + fmtMath(opt) + "</span>";
       if (state.quizPicked[les.id] === i) btn.classList.add(i === quiz.answer ? "correct" : "wrong");
       if (state.doneQuiz.has(les.id) && i === quiz.answer) btn.classList.add("correct");
       btn.onclick = () => {
