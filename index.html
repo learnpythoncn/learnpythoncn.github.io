@@ -72,12 +72,10 @@
   .brand b{font-size:19px;letter-spacing:.2px}
   .brand small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
   .progressBox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:16px 0 6px}
-  .progressBox .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-  .progressBox .row b{color:var(--ink);font-size:14px}
-  .bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--yellow));border-radius:99px;transition:width .5s ease}
-  .progressBox p{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+  .progressBox p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+  .progressBox > p + p{margin-top:4px}
   .progressTools{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .progressTools p{margin-top:8px}
   .progressTools .toolRow{display:flex;gap:6px;flex-wrap:wrap}
   .progressTools button{
     border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;
@@ -364,8 +362,6 @@
       <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 16 章 37 节</small></div>
     </div>
     <div class="progressBox">
-      <div class="row"><span>学习进度</span><b id="progressText">0 / 37 节</b></div>
-      <div class="bar"><i id="progressBar"></i></div>
       <p>每节做完小测和编程题，目录里打勾。</p>
       <p id="storageNote">进度和代码保存在这台设备的浏览器里，刷新后恢复。</p>
       <div class="progressTools">
@@ -2618,7 +2614,7 @@ const FJSP_ALL = PARSE_MK_FN + "\n" + DECODE_FN + "\n" + SHUFFLED_FN + "\n" +
   TOURNAMENT_FN + "\n" + FJSP_INIT_FNS + "\n" + FJSP_OP_FNS + "\n" + RUN_FJSP_FN;
 
 CHAPTERS.push(
-{ title:"总览与补的 Python", part:2, lessons:[
+{ title:"总览", part:2, lessons:[
 {
   id:"11-0", title:"总览：借 TSP 和 FJSP 学算法与调度",
   goal:"看清实战篇的完整链条：读数据 → 编码 → 初始化 → 评价 → 选择/交叉/变异 → 迭代 → 可视化，并分清 TSP 和 FJSP 差在哪。",
@@ -4274,9 +4270,6 @@ function renderTOC(){
       toc.appendChild(btn);
     });
   });
-  const doneCount = LESSONS.filter(l => state.doneQuiz.has(l.id) && state.doneTask.has(l.id)).length;
-  $("progressText").textContent = doneCount + " / " + LESSONS.length + " 节";
-  $("progressBar").style.width = (doneCount / LESSONS.length * 100) + "%";
 }
 
 /* ================= 单步演示（9-3 模拟断点） =================
