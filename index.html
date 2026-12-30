@@ -266,10 +266,6 @@
   .plotBody{padding:10px 12px;background:var(--panel)}
   .plotBody svg{width:100%;height:auto;display:block}
   .plotBody .plotTitle{font-size:14px;font-weight:700;margin:4px 2px 2px}
-  .uploadResult{font-size:14.5px;line-height:1.7;margin-top:12px;display:none}
-  .uploadResult.show{display:block}
-  .uploadResult.ok{background:var(--green-bg);border-radius:11px;padding:11px 14px}
-  .uploadResult.no{background:var(--red-bg);border-radius:11px;padding:11px 14px}
   .hintBox{margin:0 16px 16px;display:none}
   .hintBox.show{display:block}
   .hintItem{background:var(--panel2);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14.5px;line-height:1.65}
@@ -338,7 +334,7 @@
   <aside id="sidebar" aria-label="课程目录">
     <div class="brand">
       <div class="mark">Py</div>
-      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 16 章 37 节</small></div>
+      <div><b>learnpython</b><small>基础篇 + 算法实战篇 · 共 15 章 35 节</small></div>
     </div>
     <nav id="toc"></nav>
     <p class="sideFoot">代码直接在浏览器里运行，不用装软件。</p>
@@ -378,16 +374,6 @@
           <div class="taskPrompt" id="taskPrompt"></div>
           <p style="color:var(--muted);font-size:14.5px;margin:12px 0 0">去「练习代码」里写，写完点「提交判题」。卡住了看提示。</p>
           <p style="margin:12px 0 0"><button class="btn primary" id="gotoCodeBtn">去写这道题 →</button></p>
-        </article>
-
-        <article class="card" id="uploadCard" style="display:none">
-          <h2>上传算例 txt</h2>
-          <p style="margin:8px 0">选 TSPLIB 坐标格式或 MK 格式的 .txt 文件，只在浏览器本地读。内容放进练习代码的 <code>UPLOADED_TXT</code> 变量。</p>
-          <p style="margin:12px 0 0">
-            <label class="btn primary" for="uploadInput" style="cursor:pointer">选择算例文件</label>
-            <input type="file" id="uploadInput" accept=".txt,.tsp,.fjs,text/plain" style="display:none">
-          </p>
-          <div class="uploadResult" id="uploadResult" role="status"></div>
         </article>
 
         <div class="navRow">
@@ -2078,7 +2064,7 @@ print(total, average, good_days)`
             mark = "✓" if item["done"] else "○"
             print(f"{mark} {i + 1}. {item['text']}")</code></pre>
 <p>内部用列表装字典存每条待办，对外提供 add / finish / show 三个方法。使用者不用关心内部怎么存的——这种"藏起细节、只露接口"的思想，叫<b>封装</b>，是写大程序的基本功。</p>
-<div class="tip"><b>学完基础篇往哪走？</b>紧接着就是第二部分「算法实战篇」：第 11 章先看总览、补写算法要用的 Python 写法，第 12、13 章用旅行商问题（TSP）一步步拼出遗传算法，第 14、15 章换成柔性作业车间（FJSP）和 MK 算例，第 16 章自己换算例、改参数、上传数据跑。想往其他方向走也可以：数据分析学 pandas、做网站学 Flask、自动化办公学 openpyxl，基础打牢了学什么都快。</div>
+<div class="tip"><b>学完基础篇往哪走？</b>紧接着就是第二部分「算法实战篇」：第 11 章先看总览、补写算法要用的 Python 写法，第 12、13 章用旅行商问题（TSP）一步步拼出遗传算法，第 14、15 章换成柔性作业车间（FJSP）和 MK 算例。想往其他方向走也可以：数据分析学 pandas、做网站学 Flask、自动化办公学 openpyxl，基础打牢了学什么都快。</div>
 <p>恭喜你走到基础篇的最后一节。做完下面的编程题，第一部分就完成了，目录里往下翻就是算法实战篇。示例代码可以改着玩：试试给它加一个"删除待办"的方法。</p>`,
   example:`class TodoList:
     def __init__(self):
@@ -2613,7 +2599,7 @@ CHAPTERS.push(
 <ul>
 <li>每一步先手算小例子，再写代码。代码跨节累积：前面写的函数后面原样接着用，最后在 13-3、15-2 拼成完整算法。</li>
 <li>算例用标准集，并且知道最优值（eil51 最优 426、MK01 最优 40）。跑完能判断算法好不好，不是跑出一个数就算完。</li>
-<li>第 16 章换算例、改参数、上传自己的 txt。学完应该能对着一个新问题，自己列出这七步分别怎么做。</li>
+<li>学完应该能对着一个新问题，自己列出这七步分别怎么做。</li>
 </ul>
 <div class="tip"><b>先补工具：</b>本章后面两节补写算法要用的 Python 写法（排序、推导式、拷贝、随机数），第 12 章正式进 TSP。示例代码先把"编码 → 评价 → 选最优"这一小段跑给你看。</div>`,
   example:`# 整条链的七步
@@ -2804,7 +2790,7 @@ print(a)   # [99, 1, 2, 3]，a 也变了</code></pre>
 print(random.randint(0, 100))  # 每次运行都是同一个数
 random.seed(1)
 print(random.randint(0, 100))  # 和上面一样</code></pre>
-<p>设了种子，随机序列就固定了。调算法时先固定种子，不然每次结果都变，没法判断改动有没有用。比较不同参数时再换种子跑多次，第 16 章讲。</p>
+<p>设了种子，随机序列就固定了。调算法时先固定种子，不然每次结果都变，没法判断改动有没有用。比较不同参数时再换种子跑多次。</p>
 <p>示例里有一个 <code>shuffled(a)</code>：拷贝后打乱再返回，原列表不动。后面生成随机路线、随机排序都用它。</p>
 <div class="tip warn"><b>常见错误：</b><code>b = random.shuffle(a)</code> 是错的，shuffle 返回 None；<code>randint(0, len(a))</code> 会越界，上限应是 <code>len(a) - 1</code>。</div>`,
   example:`import random
@@ -3824,208 +3810,7 @@ print("@@GANTT@@ " + str(best_fit) + " | " + ";".join(
     for m, j, s, e in schedule))
 `},
 },
-]},
-{ title:"自己跑", part:2, lessons:[
-{
-  id:"16-1", title:"换算例、改参数、多次运行",
-  goal:"会换算例和参数，会用多次运行的最优和平均评价算法。",
-  body:`
-<p>两个算法都写完了。这一节学怎么用：换算例、改参数、看结果稳不稳。</p>
-<h2>三个可改的参数</h2>
-<table>
-<tr><th>参数</th><th>作用</th><th>代价</th></tr>
-<tr><td>seed 种子</td><td>换一条随机序列</td><td>无</td></tr>
-<tr><td>pop_size 种群</td><td>每代看更多方案</td><td>每代更慢</td></tr>
-<tr><td>gens 代数</td><td>进化更多轮</td><td>总时间变长</td></tr>
-</table>
-<p>种群和代数越大结果通常越好，但本站单次运行上限 6 秒。默认 60、200 跑 eil51 和 MK01 约 1 到 2 秒，翻倍还行，再大就可能超时。</p>
-<h2>单次结果说明不了问题</h2>
-<p>遗传算法带随机性。同参数换种子，结果能差几个百分点。比较两组参数时，固定算例，每组换种子跑多次，报最好和平均。只报最好的一次是挑数据。</p>
-<p>记录时用一张表就够：算例、种子、种群、代数、结果。改参数前先把默认组跑 3 个种子当基准，再和新参数同种子对比。</p>
-<p>示例换 berlin52 跑，并把参数写成变量放在代码里。改 <code>POP_SIZE</code>、<code>GENS</code>、<code>SEED</code> 再运行，看结果怎么变。试三组：种子换 2；代数改 50；种群改 20、代数改 400。</p>
-<div class="tip warn"><b>常见错误：</b>同时改两个参数，结果变好变坏说不清是谁的作用。一次只改一个。</div>`,
-  example:`import math
-import random
-
-` + BERLIN52_DATA + `
-
-` + TSP_ALL + `
-coords = parse_tsplib(BERLIN52_TXT)
-dist = build_dist(coords)
-
-POP_SIZE = 60
-GENS = 200
-SEED = 1
-best, best_len, history = run_tsp(dist, pop_size=POP_SIZE, gens=GENS, seed=SEED)
-print("berlin52 长度：", best_len)
-print("已知最优 7542，差距：", round((best_len - 7542) / 7542 * 100, 1), "%")
-print("@@HISTORY@@ " + ",".join(str(v) for v in history))
-print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
-      + " | " + ",".join(str(c) for c in best))
-`,
-  quiz:{ type:"choice",
-    q:"比较两组参数哪组好，正确做法是？",
-    options:["各跑一次，比谁结果小","同算例各换种子跑多次，比最好和平均","跑到满意为止报最好的一次","种子固定成同一个数跑一次"],
-    answer:1,
-    explain:"单次结果有随机波动。多次运行报最好和平均，才能看出参数的真实水平。" },
-  task:{
-    prompt:`<p>MK02 换种子 1、2、3 各跑一次（种群 50、150 代），结果存 <code>results</code>，算 <code>best_result</code> 和 <code>mean_result</code>。</p>`,
-    starter:`import random
-
-` + MK02_DATA + `
-
-` + FJSP_ALL + `
-jobs, n_machines = parse_mk(MK02_TXT)
-results = []
-# TODO: for seed in [1, 2, 3]: 跑 run_fjsp，把 makespan 加进 results
-best_result = None   # TODO: results 的最小值
-mean_result = None   # TODO: results 的平均值
-print("三次结果：", results)
-print("最好：", best_result, "平均：", mean_result)
-`,
-    tests:[
-      {label:"results 有 3 个结果", code:`len(results) == 3`},
-      {label:"best_result 是最小值且不超过 34", code:`best_result == min(results) and best_result <= 34`},
-      {label:"mean_result 是平均值", code:`abs(mean_result - sum(results) / 3) < 0.01`},
-    ],
-    hints:["循环里调用 run_fjsp(jobs, n_machines, pop_size=50, gens=150, seed=seed)，取返回值第二个。","best_result = min(results)，mean_result = sum(results) / len(results)。"],
-    answer:`import random
-
-` + MK02_DATA + `
-
-` + FJSP_ALL + `
-jobs, n_machines = parse_mk(MK02_TXT)
-results = []
-for seed in [1, 2, 3]:
-    _, fit, _ = run_fjsp(jobs, n_machines, pop_size=50, gens=150, seed=seed)
-    results.append(fit)
-best_result = min(results)
-mean_result = sum(results) / len(results)
-print("三次结果：", results)
-print("最好：", best_result, "平均：", mean_result)
-`},
-},
-{
-  id:"16-2", title:"上传自己的 txt",
-  goal:"上传 TSPLIB 或 MK 格式的 txt，用前面写的算法直接跑。",
-  body:`
-<p>本节下方可上传算例文件，只在浏览器本地读，不上传服务器。支持两种格式：</p>
-<ul>
-<li>TSPLIB 坐标格式（含 <code>NODE_COORD_SECTION</code>）：按 TSP 跑，画路径图。</li>
-<li>MK 格式（第一行是工件数、机器数）：按 FJSP 跑，画甘特图。</li>
-</ul>
-<p>上传后文件内容放进练习代码的 <code>UPLOADED_TXT</code> 变量。判断格式看文本里有没有 <code>NODE_COORD_SECTION</code>，有就走 TSP 分支，没有走 FJSP 分支。</p>
-<p>没上传时默认跑 eil51。算例比 eil51、MK01 大很多时，把种群和代数调小，避免超过 6 秒上限。先拿小算例试，确认格式对了再跑大的。</p>
-<div class="tip warn"><b>常见错误：</b>上传后去示例代码里找 UPLOADED_TXT，它只加在练习代码里；文件是距离矩阵格式的 TSPLIB 本站读不了，只支持坐标格式。</div>`,
-  example:`import math
-import random
-
-` + EIL51_DATA + `
-
-` + TSP_ALL + `
-` + PARSE_MK_FN + `
-` + DECODE_FN + `
-` + FJSP_INIT_FNS + `
-` + FJSP_OP_FNS + `
-` + RUN_FJSP_FN + `
-try:
-    text = UPLOADED_TXT
-except NameError:
-    text = EIL51_TXT
-
-if "NODE_COORD_SECTION" in text:
-    coords = parse_tsplib(text)
-    dist = build_dist(coords)
-    best, result_value, history = run_tsp(dist, pop_size=50, gens=150)
-    result_kind = "TSP"
-    print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
-          + " | " + ",".join(str(c) for c in best))
-else:
-    jobs, n_machines = parse_mk(text)
-    best, result_value, history = run_fjsp(jobs, n_machines, pop_size=50, gens=150)
-    result_kind = "FJSP"
-    _, schedule = decode(jobs, n_machines, best[0], best[1])
-    print("@@GANTT@@ " + str(result_value) + " | " + ";".join(
-        str(m) + "," + str(j) + "," + str(s) + "," + str(e)
-        for m, j, s, e in schedule))
-print(result_kind, result_value)
-print("@@HISTORY@@ " + ",".join(str(v) for v in history))
-`,
-  upload:true,
-  quiz:{ type:"choice",
-    q:"怎么判断上传的 txt 是 TSP 还是 FJSP 格式？",
-    options:["看文件大小","看文本里有没有 NODE_COORD_SECTION","看文件名","看第一行数字个数"],
-    answer:1,
-    explain:"TSPLIB 坐标格式有 NODE_COORD_SECTION 标记行，MK 格式是纯数字。代码里用 in 判断。" },
-  task:{
-    prompt:`<p>补全格式判断：有上传文件跑上传的，没有跑 eil51。类型存 <code>result_kind</code>（"TSP" 或 "FJSP"），结果存 <code>result_value</code>。</p>`,
-    starter:`import math
-import random
-
-` + EIL51_DATA + `
-
-` + TSP_ALL + `
-` + PARSE_MK_FN + `
-` + DECODE_FN + `
-` + FJSP_INIT_FNS + `
-` + FJSP_OP_FNS + `
-` + RUN_FJSP_FN + `
-try:
-    text = UPLOADED_TXT
-except NameError:
-    text = EIL51_TXT
-
-result_kind = None
-result_value = None
-history = []
-# TODO: if "NODE_COORD_SECTION" in text: 走 TSP 分支
-#       else: 走 FJSP 分支。两个分支都要给三个变量赋值，
-#       并打印对应的 @@TOUR@@ 或 @@GANTT@@ 标记行
-print(result_kind, result_value)
-print("@@HISTORY@@ " + ",".join(str(v) for v in history))
-`,
-    tests:[
-      {label:"result_kind 是 TSP 或 FJSP", code:`result_kind in ("TSP", "FJSP")`},
-      {label:"result_value 是正数", code:`result_value is not None and result_value > 0`},
-      {label:"history 共 151 代", code:`len(history) == 151`},
-    ],
-    hints:["TSP 分支：coords = parse_tsplib(text)，dist = build_dist(coords)，再 run_tsp(dist, pop_size=50, gens=150)。","FJSP 分支：jobs, n_machines = parse_mk(text)，再 run_fjsp(jobs, n_machines, pop_size=50, gens=150)。","标记行照示例打印，网页才能画图。"],
-    answer:`import math
-import random
-
-` + EIL51_DATA + `
-
-` + TSP_ALL + `
-` + PARSE_MK_FN + `
-` + DECODE_FN + `
-` + FJSP_INIT_FNS + `
-` + FJSP_OP_FNS + `
-` + RUN_FJSP_FN + `
-try:
-    text = UPLOADED_TXT
-except NameError:
-    text = EIL51_TXT
-
-if "NODE_COORD_SECTION" in text:
-    coords = parse_tsplib(text)
-    dist = build_dist(coords)
-    best, result_value, history = run_tsp(dist, pop_size=50, gens=150)
-    result_kind = "TSP"
-    print("@@TOUR@@ " + " ".join(str(x) + "," + str(y) for x, y in coords)
-          + " | " + ",".join(str(c) for c in best))
-else:
-    jobs, n_machines = parse_mk(text)
-    best, result_value, history = run_fjsp(jobs, n_machines, pop_size=50, gens=150)
-    result_kind = "FJSP"
-    _, schedule = decode(jobs, n_machines, best[0], best[1])
-    print("@@GANTT@@ " + str(result_value) + " | " + ";".join(
-        str(m) + "," + str(j) + "," + str(s) + "," + str(e)
-        for m, j, s, e in schedule))
-print(result_kind, result_value)
-print("@@HISTORY@@ " + ",".join(str(v) for v in history))
-`},
-},
-]},
+]}
 );
 
 const LESSONS = [];
@@ -4072,7 +3857,7 @@ function snapshot(){
   return {
     v: 1,
     p2: 3,
-    layout: 37,
+    layout: 35,
     idx: state.idx,
     idxId: LESSONS[state.idx] ? LESSONS[state.idx].id : null,
     editorTab: state.editorTab,
@@ -4100,9 +3885,10 @@ function applySnapshot(s){
   state.idx = Number.isInteger(s.idx) ? Math.max(0, Math.min(s.idx, LESSONS.length - 1)) : 0;
   if (typeof s.idxId === "string" && ids.has(s.idxId)){
     state.idx = LESSONS.findIndex(l => l.id === s.idxId);
-  } else if (s.layout !== 37 && Number.isInteger(s.idx)){
-    /* 旧版 35 节时存的位置：按旧顺序找到那一节，再换算到新位置，
-       新增的 6-3、9-3 不会把人顶到别的节去。已完成记录本来就按 id 存，不受影响。 */
+  } else if (s.layout !== 35 && s.layout !== 37 && Number.isInteger(s.idx)){
+    /* 更旧版（没有 6-3、9-3）存的位置：按旧顺序找到那一节，再换算到新位置，
+       新增的两节不会把人顶到别的节去。已完成记录本来就按 id 存，不受影响。
+       layout 37 的旧位置与新版同序，上面 clamp 已处理，存到已删的末章时落到最后一节。 */
     const OLD_ORDER = ["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2","5-1","5-2",
       "6-1","6-2","7-1","7-2","8-1","8-2","9-1","9-2","10-1","10-2",
       "11-0","11-1","11-2","12-1","12-2","12-3","13-1","13-2","13-3",
@@ -4273,7 +4059,6 @@ function renderLesson(){
   $("crumb").innerHTML = "第 " + (les.chapterIdx + 1) + " 章 · " + esc(les.chapter) + "　<b>" + esc(les.title) + "</b>";
   const partLabel = CHAPTERS[les.chapterIdx].part === 2 ? "第二部分 · 算法实战篇 · " : "第一部分 · 基础篇 · ";
   $("lessonKicker").textContent = partLabel + "第 " + (les.chapterIdx + 1) + " 章 · " + les.chapter + "（" + (state.idx + 1) + " / " + LESSONS.length + "）";
-  $("uploadCard").style.display = les.upload ? "" : "none";
   $("lessonTitle").textContent = les.title;
   $("lessonGoal").innerHTML = "<b>目标：</b>" + les.goal;
   $("lessonBody").innerHTML = les.body;
@@ -4863,83 +4648,6 @@ function renderPlots(plots){
   box.style.display = html ? "" : "none";
 }
 
-/* ================= 上传算例 txt（浏览器本地解析） ================= */
-function parseUploadText(text){
-  if (/NODE_COORD_SECTION/i.test(text)){
-    let name = "", dimension = null, inCoords = false;
-    const coords = [];
-    for (const rawLine of String(text).split(/\r?\n/)){
-      const line = rawLine.trim();
-      if (!line) continue;
-      if (/^NAME\b/i.test(line)) name = line.split(":").slice(1).join(":").trim();
-      else if (/^DIMENSION\b/i.test(line)) dimension = parseInt(line.split(":")[1], 10);
-      else if (/^NODE_COORD_SECTION\b/i.test(line)) inCoords = true;
-      else if (/^EOF\b/i.test(line)) break;
-      else if (inCoords){
-        const parts = line.split(/\s+/);
-        if (parts.length < 3) throw new Error("坐标行格式不对：「" + line + "」，应为「编号 x y」。");
-        const x = Number(parts[1]), y = Number(parts[2]);
-        if (!isFinite(x) || !isFinite(y)) throw new Error("坐标不是数字：「" + line + "」。");
-        coords.push([x, y]);
-      }
-    }
-    if (coords.length < 2) throw new Error("只解析到 " + coords.length + " 个城市，文件可能不完整。");
-    if (dimension !== null && isFinite(dimension) && dimension !== coords.length)
-      throw new Error("DIMENSION 写的是 " + dimension + "，实际解析到 " + coords.length + " 个坐标，对不上。");
-    return { kind: "TSP", name, count: coords.length, unit: "个城市" };
-  }
-  const nums = String(text).trim().split(/\s+/).map(Number);
-  if (nums.length < 3 || nums.some(v => !isFinite(v)))
-    throw new Error("不是 TSPLIB 坐标格式，也不是 MK 格式（全是数字）。");
-  const nJobs = nums[0], nMachines = nums[1];
-  let i = 3, totalOps = 0;
-  for (let j = 0; j < nJobs; j++){
-    if (i >= nums.length) throw new Error("MK 数据不完整：工件 " + (j + 1) + " 没读完。");
-    const nOps = nums[i++];
-    totalOps += nOps;
-    for (let op = 0; op < nOps; op++){
-      if (i >= nums.length) throw new Error("MK 数据不完整。");
-      const k = nums[i++];
-      i += 2 * k;
-      if (i > nums.length) throw new Error("MK 数据不完整：可选机器数对不上。");
-    }
-  }
-  if (!(nJobs > 0) || !(nMachines > 0) || totalOps < 1)
-    throw new Error("MK 第一行应为「工件数 机器数 平均可选机器数」。");
-  return { kind: "FJSP", name: "", count: nJobs, unit: "个工件、" + nMachines + " 台机器、" + totalOps + " 道工序" };
-}
-$("uploadInput").addEventListener("change", async (event) => {
-  const file = event.target.files && event.target.files[0];
-  const result = $("uploadResult");
-  if (!file) return;
-  const show = (ok, msg) => {
-    result.className = "uploadResult show " + (ok ? "ok" : "no");
-    result.textContent = msg;
-  };
-  try {
-    if (file.size > 2 * 1024 * 1024) throw new Error("文件超过 2MB，太大了。");
-    const text = await file.text();
-    const info = parseUploadText(text);
-    const key = cur().id + ":exercise";
-    let code = state.code[key] !== undefined ? state.code[key] : cur().task.starter;
-    code = code.replace(/^# 上传的算例文件内容.*\nUPLOADED_TXT = .*\n\n/m, "");
-    state.code[key] = "# 上传的算例文件内容（在浏览器本地读取）\nUPLOADED_TXT = " +
-      JSON.stringify(text) + "\n\n" + code;
-    saveState(true);
-    setEditorTab("exercise");
-    document.body.dataset.mtab = "code";
-    syncMobileTabs();
-    $("editorCol").scrollIntoView({ behavior: "smooth", block: "start" });
-    show(true, "解析成功：" + info.kind + " 格式" + (info.name ? "（" + info.name + "）" : "") +
-      "，共 " + info.count + " " + info.unit +
-      "。内容已放进「练习代码」的 UPLOADED_TXT，点「提交判题」或「运行」即可。");
-  } catch (e) {
-    show(false, "解析失败：" + (e && e.message ? e.message : e));
-  } finally {
-    event.target.value = "";
-  }
-});
-
 async function doRun(){
   if (state.running || engine.state !== "ready") return;
   state.running = true;
@@ -5043,7 +4751,6 @@ function goLesson(idx){
   refreshEditor();
   renderLesson();
   renderPlots(null);
-  $("uploadResult").className = "uploadResult";
   showOutput('<span class="placeholder">点「运行」后，结果会显示在这里。</span>');
   document.body.dataset.mtab = "learn";
   syncMobileTabs();
