@@ -151,10 +151,30 @@
   h2:first-child{margin-top:0}
   .goal{background:var(--panel2);border-radius:12px;padding:12px 16px;font-size:15px;margin:14px 0 4px}
   .goal b{color:var(--blue-deep)}
+  .lessonBody .seqDiagram{margin:14px 0 16px}
+  .seqDiagram svg{display:block;width:100%;max-width:430px;height:auto;margin:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:14px "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  .seqDiagram text{fill:currentColor;text-anchor:middle}
+  .seqDiagram .label{font:600 14px Consolas,ui-monospace,monospace}
+  .seqDiagram .pale{fill:var(--panel2);stroke:var(--line)}
+  .seqDiagram .slot{fill:var(--panel);stroke:var(--muted);stroke-dasharray:3 2}
+  .seqDiagram .sky{fill:#225f9d}
+  .seqDiagram .sea{fill:#067264}
+  .seqDiagram .ink{fill:#fff;font-weight:700}
+  .seqDiagram .minor{fill:var(--muted);font-size:13px}
+  .seqDiagram .wire{fill:none;stroke:var(--blue);stroke-width:2}
+  .seqDiagram .wire.alt{stroke:var(--seq-alt)}
+  .seqDiagram{--seq-alt:#067264}
+  @media (prefers-color-scheme:dark){.seqDiagram{--seq-alt:#62d1b1}}
+  .seqDiagram figcaption code{white-space:nowrap}
+  .seqDiagram figcaption{font-size:14px;margin:8px auto 0;max-width:430px;color:var(--ink)}
   .lessonBody p{margin:10px 0}
   .lessonBody h3{font-size:16px;line-height:1.55;margin:18px 0 6px;color:var(--blue-deep)}
   .lessonBody ul{margin:8px 0;padding-left:22px}
   .lessonBody li{margin:5px 0}
+  .lessonBody .localDebug{margin:14px 0;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  .lessonBody .localDebug summary{cursor:pointer;color:var(--blue-deep);font-weight:700;padding:12px 0}
+  .lessonBody .localDebug ol{margin:0 0 10px;padding-left:22px}
+  .lessonBody .localDebug li{margin:8px 0}
   .lessonBody pre{
     background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;
     overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;line-height:1.65;margin:12px 0;
@@ -165,7 +185,19 @@
   table{border-collapse:collapse;margin:12px 0;font-size:14.5px;width:100%}
   th,td{border:1px solid var(--line);padding:7px 12px;text-align:left}
   th{background:var(--panel2)}
-  .lessonBody td,.lessonBody th{overflow-wrap:anywhere}
+  .lessonTable{max-width:100%;overflow-x:auto;margin:12px 0}
+  .lessonTable > table{margin:0}
+  .lessonTable td,.lessonTable th{overflow-wrap:break-word}
+  .lessonTable .math{white-space:nowrap}
+  .lessonTable > table:not(.dlTable) th{min-width:3.5em}
+  .lessonTable .wideTable{min-width:27em}
+  .lessonTable > table.timeSteps:not(.dlTable) th:first-child{min-width:0}
+  .lessonTable .wideTable:not(.timeSteps) td:first-child{min-width:5em}
+  .lessonTable .timeSteps td:nth-child(2){white-space:nowrap}
+  .lessonTable .timeSteps td,.lessonTable .timeSteps th{padding:6px}
+  @media(max-width:640px){
+    .lessonTable td,.lessonTable th{padding:6px 7px}
+  }
 
   /* 单步演示（模拟断点） */
   .stepDemo{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--panel2)}
@@ -668,9 +700,9 @@ print(10 ** 3)   # 1000 乘方</code></pre>
 <p>每辆坐 20 人，从第 1 名依次坐满。先看最后一名的前面有多少人。每凑满 20 人，就越过一辆车。</p><table>
 <tr><th>学生人数</th><th>前面已坐满的车</th><th>最后一名在哪辆</th><th>末车人数</th></tr>
 <tr><td>40</td><td>39 // 20 = 1</td><td>第 2 辆</td><td>40 − 20 = 20</td></tr>
-<tr><td>47</td><td>46 // 20 = 2</td><td>第 3 辆</td><td>47 − 40 = 7</td></tr>
+<tr><td>47</td><td>46 // 20 = 2</td><td>第 3 辆</td><td>47 − 2 × 20 = 7</td></tr>
 </table>
-<p>40 人刚好坐满两辆。此时余数是 0，最后一辆坐了 20 人。</p>
+<p>47 人时，前两辆坐了 2 × 20 人，最后一辆还坐了 7 人。40 人刚好坐满两辆，余数是 0，最后一辆坐了 20 人。</p>
 <h2>比较运算：结果是 True 或 False</h2>
 <pre><code>print(5 > 3)     # True
 print(5 == 5)    # True，判断相等用两个等号
@@ -1416,7 +1448,7 @@ print("最高分", best_name, best_score)</code></pre>
 <tr><td>小刚 57</td><td>240</td><td>2</td><td>小红 95</td></tr>
 <tr><td>小丽 76</td><td>316</td><td>3</td><td>小红 95</td></tr>
 </table>
-<p>每轮先加分，再分别判断“及格了吗”和“比当前最高分高吗”。两个 if 左边对齐。试算 [50, 59, 51, 55]，没人及格，仍要找到小红的 59 分。</p>
+<p>每轮先加分，再分别判断“及格了吗”和“比当前最高分高吗”。两个 if 左边对齐。试算 [50, 59, 51, 55]，没人及格，仍要找到小红的 59 分。如果把第二个 if 缩进第一个 if 里，这 4 次比较就全跳过了。</p>
 <h2>嵌套循环：循环里套循环</h2>
 <pre><code>class_scores = [
     [88, 92, 76],    # 小明三科
@@ -1626,6 +1658,7 @@ print(greet("小明"))            # 你好，小明！
 print(greet("小明", "早上好"))   # 早上好，小明！</code></pre>
 <p>规矩：有默认值的参数必须放在没默认值的后面。</p>
 <p>定义处的 <code>greeting="你好"</code> 给出默认值。调用时写 <code>greet("小明", greeting="早上好")</code>，表示按参数名传入本次要用的问候语。这个写法也用在 <code>enumerate(names, start=1)</code> 中。</p>
+<p>试着把第二次问候改成“晚上好”，再用 <code>greet("小明")</code> 问一次。最后一次仍会说“你好”。这次传入的值只管这次调用。</p>
 <h2>lambda：一行写完的小函数</h2>
 <p>有些函数简单到只有一行表达式，可以用 <code>lambda</code> 临时写一个。最常见的用途是给 <code>sorted()</code> 指定排序依据：</p>
 <pre><code>students = [
@@ -1915,7 +1948,7 @@ print(random.choice(["石头", "剪刀", "布"]))  # 从列表里随机抽一个
 print(random.random())     # 大于等于 0，小于 1 的随机小数
 print(round(math.pi, 2))   # 3.14</code></pre>
 <p><code>round(x, 2)</code> 把 x 舍入到小数点后两位。这里的 math 来自上面的 <code>import math</code>。</p>
-<div class="tip">本站用精简版 Python。本机标准 Python 的 <code>random.shuffle</code> 在这里不可用。11-2 会用随机整数和交换位置写一个能在站内运行的打乱函数。安装第三方库的 <code>pip install</code> 命令在自己电脑的终端执行。</div>`,
+<div class="tip">本站用精简版 Python。本机标准 Python 的 <code>random.shuffle</code> 在这里不可用。第 11 章《拷贝、随机数与种子》会用随机整数和交换位置写一个能在站内运行的打乱函数。安装第三方库的 <code>pip install</code> 命令在自己电脑的终端执行。</div>`,
   example:`import math
 import random
 
@@ -1953,7 +1986,7 @@ print(root, pi2)`
 },
 {
   id:"9-2", title:"异常处理与文件读写",
-  goal:"用 try/except 让程序出错时不崩溃；学会读写文本文件的基本姿势。",
+  goal:"用 try/except 处理转换失败，能写入文本、读回内容并取出第一行。",
   body:`
 <p>程序运行时难免出错：用户输入了字母却要转数字、文件不存在、除数为零。默认情况下一出错程序就崩溃停下。<code>try/except</code> 可以把错误"接住"，给出友好提示后继续运行：</p>
 <pre><code>try:
@@ -1984,7 +2017,15 @@ with open("note.txt") as f:
 print(content.splitlines())   # ['第一行', '第二行']</code></pre>
 <p>字符串里的 <code>\\n</code> 表示换行。<code>"w"</code> 写入时覆盖原内容。省略打开模式时默认读取，和写 <code>"r"</code> 一样。<code>with</code> 结束时自动关闭文件。</p>
 <p><code>f.read()</code> 读出一整段文字，<code>splitlines()</code> 按行拆成列表。第 12、14 章用同样的方法读算例。</p>
-<p>在自己电脑上，程序从当前工作目录查找相对文件名。可把文件和程序放在一起，从这个文件夹运行。站内写入的文件存在浏览器的虚拟空间里，刷新或重建引擎后会消失。</p>`,
+<p>在自己电脑上，程序从当前工作目录查找相对文件名。可把文件和程序放在一起，从这个文件夹运行。站内写入的文件存在浏览器的虚拟空间里，刷新或重建引擎后会消失。</p>
+<h3>读一行真实数据</h3>
+<p>第 12 章要用的 <code>eil51.txt</code> 记录了 51 个城市的坐标。第一行是算例名。站内已放好文件，点「运行」就能读。</p>
+<pre><code>with open("eil51.txt") as f:
+    lines = f.read().splitlines()
+print(lines[0])   # NAME : eil51</code></pre>
+<p><code>lines</code> 是各行组成的列表。<code>lines[0]</code> 取第一整行。若直接对整段文字取下标 0，只能得到第一个字符 N。</p>
+<p>练习里要换文件名。调用 <code>first_line("eil51.txt")</code> 时，参数 filename 收到字符串 <code>"eil51.txt"</code>。函数里写 <code>open(filename)</code>。若给 filename 加引号，就会去找一个名字叫 filename 的文件。</p>
+<div class="dlBox"><span class="dlLabel">在自己电脑上练习</span><div class="dlRow"><button type="button" class="btn primary dlBtn" data-dl="eil51.txt">下载 eil51.txt</button></div><p class="dlNote">把下载的文件和 .py 放到同一文件夹。下一节用 VS Code 打开这个文件夹。</p></div>`,
   example:`def safe_divide(a, b):
     try:
         return a / b
@@ -2007,18 +2048,26 @@ with open("diary.txt", "r", encoding="utf-8") as f:
     answer:1,
     explain:"出错后立刻跳到匹配的 except 分支执行，try 里出错行之后的代码不再执行，程序不会崩溃。" },
   task:{
-    prompt:`<p>定义函数 <code>to_int(text)</code>：尝试把 text 转成整数并返回；如果转换失败（ValueError），返回 <code>-1</code>。然后输出 <code>to_int("42")</code> 和 <code>to_int("abc")</code> 的结果。</p>`,
+    prompt:`<p>① 补全 <code>to_int(text)</code>。返回转换后的整数，遇到 ValueError 返回 -1。</p><p>② 补全 <code>first_line(filename)</code>，读指定的非空文本文件，返回第一行，去掉换行符。保留三次打印，依次应看到 42、-1 和 <code>NAME : eil51</code>。判题会换文件名。</p>`,
     starter:`def to_int(text):
     pass   # 用 try / except 实现
 
 print(to_int("42"))
-print(to_int("abc"))`,
+print(to_int("abc"))
+
+def first_line(filename):
+    pass   # 用 open(filename) 读文件，返回第一行
+
+print(first_line("eil51.txt"))`,
     tests:[
       {label:"to_int(\"42\") 等于 42", code:`to_int("42") == 42`},
       {label:"to_int(\"abc\") 等于 -1", code:`to_int("abc") == -1`},
-      {label:"to_int(\"7\") 等于 7", code:`to_int("7") == 7`}
+      {label:"to_int(\"7\") 等于 7", code:`to_int("7") == 7`},
+      {label:"返回 eil51.txt 的首行", code:`first_line("eil51.txt") == "NAME : eil51"`},
+      {label:"换文件名后仍返回对应首行", code:`first_line("berlin52.txt") == "NAME: berlin52" and first_line("MK01.txt") == "10 6 2"`},
+      {label:"输出包含 eil51.txt 的首行", stdout:"NAME : eil51"}
     ],
-    hints:["try 里 return int(text)，except ValueError 里 return -1。","注意缩进：try 和 except 对齐，各自下面的代码再缩进一层。"],
+    hints:["try 和 except ValueError 对齐。分别返回 int(text) 和 -1。","在 first_line 中写 with open(filename) as f:，下一行缩进，读出 f.read().splitlines() 存进 lines。","用 return lines[0] 把第一行交给函数外的 print。"],
     answer:`def to_int(text):
     try:
         return int(text)
@@ -2026,7 +2075,14 @@ print(to_int("abc"))`,
         return -1
 
 print(to_int("42"))
-print(to_int("abc"))`
+print(to_int("abc"))
+
+def first_line(filename):
+    with open(filename) as f:
+        lines = f.read().splitlines()
+    return lines[0]
+
+print(first_line("eil51.txt"))`
   }
 },
 {
@@ -2079,12 +2135,17 @@ NameError: name 'scor' is not defined</code></pre>
 <h2>三、打断点：让程序停住看变量</h2>
 <p><b>断点</b>就是在某一行做个标记，程序运行到这里先停住，不往下走。这时所有变量的值都能看。确认没问题，再让它走一行、或继续跑。</p>
 <p>和 print 比，断点不用改代码，一次能看全部变量。循环轮次多、变量多的时候，断点比 print 省事。</p>
-<p><b>在 VS Code 里：</b></p>
-<ul>
-<li>打开 .py 文件，在要停的那一行，点行号左边的空白处，出现一个红点，断点就打好了。再点一次取消。</li>
-<li>按 F5 以调试模式运行（第一次会让你选调试配置，选 Python 文件即可）。注意：直接点右上角的运行按钮不是调试，断点不会停。</li>
-<li>程序停在断点行，左边「变量」面板能看到当前所有变量的值，鼠标停在变量名上也能看。</li>
-</ul>
+<details class="localDebug">
+<summary>从网页到本机 VS Code，四步开始调试</summary>
+<ol>
+<li>装好 Python 3 和 VS Code。Windows 安装器若有「Add Python to PATH」选项，可以勾上。在 VS Code 的「扩展」中安装 Microsoft 的 Python 扩展，确认 Python Debugger 已启用。</li>
+<li>新建文件夹 <code>practice</code>。在 VS Code 选「文件 → 打开文件夹」，打开它。新建 <code>main.py</code>，复制上一节写好的练习代码并保存。把 <button type="button" class="btn small" data-dl="eil51.txt">下载 eil51.txt</button> 得到的文件也放进 practice。</li>
+<li>打开 <code>main.py</code>，按 F1，输入 <code>Python: Select Interpreter</code>，选择刚安装的 Python 3。解释器就是运行这段代码的程序。</li>
+<li>找到最后一条 <code>print</code>，它调用了 <code>first_line</code>。点行号左侧，出现红点。按 F5，若提示选择调试器，选 Python Debugger，再选 Python File。停在这行时，终端应已输出 42 和 -1。按「继续」，再看能否打印 <code>NAME : eil51</code>。</li>
+</ol>
+<p>若报找不到文件，先检查左侧文件树。默认调试时从打开的文件夹查找相对路径，<code>main.py</code> 和 <code>eil51.txt</code> 应直接放在 practice 下。检查文件名是否多了后缀。改好后再按 F5。</p>
+</details>
+<p>在 VS Code 里，点行号左边的空白处可以设置或取消断点。按 F5 开始调试。停下后在「变量」面板看值，也可以把鼠标停在变量名上。</p>
 <p><b>在 PyCharm 里：</b>同样点行号旁边的空白处打红点，然后右键文件选 Debug，或点工具栏的虫子图标以调试模式运行。停住后，下方调试窗口里看变量。</p>
 <p>停住以后，工具栏上几个按钮天天用：</p>
 <table>
@@ -2092,9 +2153,17 @@ NameError: name 'scor' is not defined</code></pre>
 <tr><td>继续（Resume / Continue）</td><td>放行，一直跑到下一个断点或结束。</td></tr>
 <tr><td>单步跳过（Step Over）</td><td>执行当前行，停到下一行。这一行里调用了函数，也不进去。</td></tr>
 <tr><td>单步进入（Step Into）</td><td>当前行调用了自己写的函数时，进到函数里面一行一行走。</td></tr>
+<tr><td>单步跳出（Step Out）</td><td>执行完当前函数，回到调用它的地方暂停。</td></tr>
 <tr><td>停止（Stop）</td><td>结束这次调试。</td></tr>
 </table>
-<p>快捷键两个软件不一样，鼠标停在按钮上会显示。记住按钮长什么样就行。</p>
+<h3>走进函数，再跳出来</h3>
+<pre><code>def double(x):
+    return x * 2
+
+answer = double(3)
+print(answer)</code></pre>
+<p>在 <code>answer = double(3)</code> 打断点。第一次选 Step Over，直接停在打印前，answer 已经是 6。再跑一次，改选 Step Into，会停在函数里的 return 行，能看到 x 是 3。</p>
+<p>看「调用栈（Call Stack）」面板。当前在 double，下面一层是调用它的主程序。点不同层可以看各自的变量。选回 double，再按 Step Out，函数返回 6，程序回到调用处。</p>
 <p><b>条件断点：</b>循环跑几百轮，只想看某一轮。右键点红点，选编辑断点，填条件如 <code>i == 50</code>，程序只在 i 等于 50 时停。调算法时很常用。</p>
 <div class="tip warn"><b>本站的引擎不支持真断点。</b>站内练代码用 print 检验；真写代码时在自己电脑的 VS Code / PyCharm 里打断点，方法就是上面这些。下面这个演示就是模拟断点停住的样子。</div>
 <div class="stepDemo" id="stepDemo">
@@ -2274,7 +2343,8 @@ print(total, average, good_days)`
 items.append({"name": "牛奶", "price": 12})
 print(items)    # [{'name': '牛奶', 'price': 12}]
 print(items[0]["price"])   # 12</code></pre>
-<p>类里用 <code>self.items</code> 保存这份列表。写完后试三次，空车总价是 0，加入牛奶后是 12，再加入 8 元的面包后是 20。</p>`,
+<p>类里用 <code>self.items</code> 保存这份列表。写完后试三次，空车总价是 0，加入牛奶后是 12，再加入 8 元的面包后是 20。</p>
+<p>不加新商品，再查一次总价，也应得到 20。若得到 40，检查每次调用是否从 0 开始累加。若只得到 12，看看 <code>return</code> 是否放在了循环里。</p>`,
   example:`class TodoList:
     def __init__(self):
         self.items = []
@@ -2698,7 +2768,7 @@ const FJSP_INIT_FNS = `def flatten_jobs(jobs):
 
 def random_ms(flat):
     if random.random() < 0.5:
-        # 一半个体：每道工序选加工时间最短的机器
+        # 本次为整条机器层选最快的机器
         return [min(range(len(o)), key=lambda i: o[i][1]) for o in flat]
     return [random.randint(0, len(o) - 1) for o in flat]
 
@@ -2797,8 +2867,10 @@ CHAPTERS.push(
   goal:"看清实战篇的完整链条：读数据 → 编码 → 初始化 → 评价 → 选择/交叉/变异 → 迭代 → 可视化，并分清 TSP 和 FJSP 差在哪。",
   body:`
 <p>实战篇用两个问题学算法：先 TSP（旅行商问题），再 FJSP（柔性作业车间调度）。目的不是背这两个题，而是借它们把写一个算法的完整链条走两遍。以后遇到新问题，链条还是这一条，只是每一环换内容。</p>
+<h2>从购物车到路线</h2>
+<p>购物车要记住上次加了哪些商品，所以用类把商品列表和操作放在一起。算一条路线有多长，只要把路线和距离表传给函数，就能得到长度。后面把选路线、改路线也分别写成函数，每一步都能拿几个城市单独试。</p>
 <h2>一条链，七步</h2>
-<table>
+<table class="wideTable">
 <tr><th>步骤</th><th>做什么</th><th>在 TSP 里</th><th>在 FJSP 里</th></tr>
 <tr><td><b>1 读数据</b></td><td>把 txt 算例读成 Python 数据</td><td>读 TSPLIB 坐标，算距离矩阵（12-2）</td><td>读 MK 格式：工件、工序、可选机器（14-2）</td></tr>
 <tr><td><b>2 编码</b></td><td>把一个解写成算法能操作的数据</td><td>城市排列，一个排列就是一条路线（12-1）</td><td>双层编码：选机器 + 工序排序（14-3）</td></tr>
@@ -2934,6 +3006,13 @@ order = sorted(range(len(fits)), key=lambda i: fits[i])
 <tr><td>2</td><td>21</td><td>第三</td></tr>
 </table>
 <p>依次读出第一、第二、第三名的原下标，得到 <code>order = [1, 0, 2]</code>。按这个顺序取方案是乙、甲、丙，取长度是 14、18、21。两个列表始终配对。</p>
+<h3>只要第一名，用 min</h3>
+<p>还是 <code>fits = [18, 14, 21]</code>。按分数排下标得到 <code>[1, 0, 2]</code>。只要第一名，可以直接在三个下标里选。</p>
+<pre><code>best = min(range(len(fits)), key=lambda i: fits[i])
+print(best)        # 1
+print(fits[best])  # 14
+print(min(fits))   # 14</code></pre>
+<p>第一行让下标 0、1、2 比各自的分数，胜出的是下标 1。最后一行让 18、14、21 直接比大小，得到分数 14。</p>
 <h2>列表推导式：一行生成列表</h2>
 <pre><code>squares = [x * x for x in range(5)]        # [0, 1, 4, 9, 16]
 evens = [x for x in range(10) if x % 2 == 0]
@@ -2949,6 +3028,9 @@ for name, score in zip(["甲", "乙"], [90, 85]):
 <pre><code>pairs = list(zip(["甲", "乙"], [90, 85]))
 print(pairs)   # [('甲', 90), ('乙', 85)]</code></pre>
 <p>zip 每次拿到一对，list 把这些对收成一个列表。第一对的第一个值用 <code>pairs[0][0]</code> 取，得到“甲”。</p>
+<p><code>enumerate</code> 给出的每对编号和名字也能这样收起来。</p>
+<pre><code>names = ["甲", "乙"]
+print(list(enumerate(names)))  # [(0, '甲'), (1, '乙')]</code></pre>
 <h2>join：把一串文字连成一句</h2>
 <pre><code>names = ["甲", "乙", "丙"]
 print("-".join(names))            # 甲-乙-丙
@@ -3370,7 +3452,6 @@ print("1 号到 2 号距离：", dist[0][1])
 <tr><td>2</td><td>只剩 1，长 4</td><td>1</td></tr>
 </table>
 <p>路线是 [0,4,3,2,1]。加上从 1 回到 0 的 3，总长为 2 + 2 + 3 + 4 + 3 = 14。集合 left 从 4 个元素逐步减少到 0。<code>while left</code> 在这里等价于 <code>while len(left) &gt; 0</code>。</p>
-<p>从 0 号出发手走几步：离 0 最近的是 31 号（下标），到 31 后最近的是 10 号，再到 37 号、4 号……每一步都选当前最近的。</p>
 <pre><code>def nearest_neighbor(dist, start):
     tour = [start]
     left = set(range(len(dist)))
@@ -3386,9 +3467,11 @@ print("1 号到 2 号距离：", dist[0][1])
 <li><code>min(left, key=lambda c: dist[current][c])</code>：在 left 里找离当前城市最近的那个。</li>
 <li>走一个，删一个，直到 left 空。</li>
 </ul>
+<div class="tip">第一步 <code>min</code> 比较的距离是 3、5、4、2。它返回获得最小距离的候选城市 4。把 4 加进路线，然后从 left 中删除它。每轮都要让 left 少一个元素。</div>
+<h3>换成 eil51 的 51 个城市</h3>
+<p>仍从下标 0 出发。刚才的五城表选了 4，这次要比较其余 50 个城市。站内示例的前五个下标是 <code>0 → 31 → 10 → 37 → 4</code>。距离表换了，选最近城市的规则相同。</p>
 <p>在站内用示例代码试下标 0、10、20、30、40，五条长度依次是 511、558、542、496、507。这里 30 出发最好。若试遍 51 个起点，这份代码从下标 7 出发得到 482。距离并列时选哪一个，会影响后面的路线。</p>
-<p>遗传算法初始化就这么配：放几条不同起点的最近邻路线保证质量，其余随机保证多样性。只放最近邻，种群太像，交叉不出新东西；全随机，起点太差，收敛慢。</p>
-<div class="tip">第一步 <code>min</code> 比较的距离是 3、5、4、2。它返回获得最小距离的候选城市 4。把 4 加进路线，然后从 left 中删除它。每轮都要让 left 少一个元素。</div>`,
+<p>遗传算法初始化就这么配：放几条不同起点的最近邻路线保证质量，其余随机保证多样性。只放最近邻，种群太像，交叉不出新东西；全随机，起点太差，收敛慢。</p>`,
   example:`import math
 import random
 
@@ -3677,7 +3760,7 @@ p2 = [4, 3, 2, 1, 0]
     child[i:j + 1] = child[i:j + 1][::-1]   # 把这一段倒过来再放回去
     return child</code></pre>
 <p><code>[::-1]</code> 是 3-2 学的倒序切片，切片赋值是把倒序后的一段写回原位置。片段位置 <code>a</code>、<code>b</code> 和变异位置 <code>i</code>、<code>j</code> 都由主循环随机选：<code>random.randint(0, n - 1)</code> 选两个，再用 <code>if a &gt; b: a, b = b, a</code> 保证顺序（示例里就是这么选片段的）。</p>
-<p>概率控制也是固定写法，11-2 讲过 <code>random.random()</code> 是 0 到 1 的小数：</p>
+<p>第 11 章《拷贝、随机数与种子》讲过用随机小数控制概率。<code>random.random()</code> 可能取到 0，取不到 1。</p>
 <pre><code>if random.random() &lt; 0.9:      # 90% 概率交叉
     child = ox(p1, p2, a, b)
 else:                            # 10% 直接拷贝父代
@@ -3773,7 +3856,7 @@ print("子代原样：", child)
 <tr><th>块</th><th>来自</th><th>干什么</th></tr>
 <tr><td><code>parse_tsplib</code>、<code>build_dist</code></td><td>12-2</td><td>读 eil51.txt、算距离矩阵</td></tr>
 <tr><td><code>tour_length</code></td><td>12-1</td><td>评价一条路线</td></tr>
-<tr><td><code>shuffled</code></td><td>11-2</td><td>打乱生成随机路线</td></tr>
+<tr><td><code>shuffled</code></td><td>11-2 拷贝、随机数与种子</td><td>打乱生成随机路线</td></tr>
 <tr><td><code>nearest_neighbor</code></td><td>12-3</td><td>生成像样的初始路线</td></tr>
 <tr><td><code>tournament</code></td><td>13-1</td><td>选父代</td></tr>
 <tr><td><code>ox</code>、<code>swap_mutate</code>、<code>reverse_mutate</code></td><td>13-2</td><td>交叉和变异</td></tr>
@@ -3791,7 +3874,17 @@ print("子代原样：", child)
 <p><code>run_tsp(dist, pop_size=60, gens=200, seed=1)</code> 有三个带默认值的参数。dist 必须传入。交叉率和变异率写在函数体的 if 条件中。站内一次运行限时 6 秒，500 代等长实验留到本机。</p>
 <h2>从选父代到放进下一代</h2>
 <p>拿 13-1 排好的分数 [480,511,620,700] 演算。先把 480 对应的路线复制到新种群。第一次抽 [1,2,3]，最短的是下标 1 的 511。第二次抽 [0,3,2]，选中下标 0 的 480。</p>
-<p>假设交叉抽到 0.42，小于 0.9，调用 ox。两次变异分别抽到 0.13 和 0.67，只执行交换。把所得的一条路线追加到 new_pop，目前有精英和一个子代。子代的长度要到下一轮评价才知道。</p><h2>在练习里分三次运行</h2>
+<p>假设交叉抽到 0.42，小于 0.9，调用 ox。两次变异分别抽到 0.13 和 0.67，只执行交换。把所得的一条路线追加到 new_pop，目前有精英和一个子代。子代的长度要到下一轮评价才知道。</p>
+<h3>交叉和变异连着做一次</h3>
+<p>换成 13-2 的五城例子。两个父代分别是 <code>[0,1,2,3,4]</code> 和 <code>[4,3,2,1,0]</code>。沿用刚才的三个随机小数。</p>
+<table><tr><th>操作</th><th>本次取值</th><th>操作后的路线</th></tr>
+<tr><td>交叉</td><td>0.42 &lt; 0.9，保留下标 1 到 2</td><td>[4,1,2,3,0]</td></tr>
+<tr><td>交换</td><td>0.13 &lt; 0.2，交换位置 0 和 3</td><td>[3,1,2,4,0]</td></tr>
+<tr><td>逆序</td><td>0.67 ≥ 0.2，跳过</td><td>[3,1,2,4,0]</td></tr></table>
+<p>只有最后一条放进新种群。若没交叉，先复制第一个父代，再分别判断两次变异。每次需要位置时重新抽，允许两个位置相同。</p>
+<h3>回到练习，先分清两个范围</h3>
+<p>berlin52 的种群有 60 条路线，每条有 52 个位置。选父代用 <code>0</code> 到 <code>59</code>，选交叉点和变异位置用 <code>0</code> 到 <code>51</code>。抽到 57，可以取第 58 条路线，但不能取这条路线的第 58 个位置。</p>
+<h2>在练习里分三次运行</h2>
 <p>示例使用 eil51，已知最优为 426。练习使用 berlin52，比较基准换成 7542。先找练习末尾读取 berlin52 之后调用函数的那一行。只改调用处，保留函数定义的默认参数。前两次点「运行」，最后才点「提交判题」。</p>
 <h3>第一步　只评价第 0 代</h3>
 <p>在 for 循环里完成前三个 TODO。下面按循环体内的相对缩进写，放回函数时，第一行要和原来的 pass 对齐。</p><pre><code>fits = [tour_length(t, dist) for t in pop]
@@ -3813,7 +3906,12 @@ print(len(history), history)</code></pre>
 pop = new_pop</code></pre>
 <p>再把末尾调用改成下面两行。第一条临时打印应得到 <code>0 60</code>，表示第 0 代生成了 60 个下一代个体。历史有 2 项，第 2 项不能比第 1 项大。</p><pre><code>best, best_len, history = run_tsp(dist, gens=1)
 print(len(history), history)</code></pre>
-<p>本站参考代码用默认的 <code>seed=1</code>，berlin52 的前两项是 <code>[8864, 8864]</code>。这次确实换了代，只是还没找到更短的路线。随机数的抽取顺序不同，结果也可能不同。</p>
+<p>本站参考代码用默认的 <code>seed=1</code>，berlin52 的前两项是 <code>[8864, 8864]</code>。两个数相同，可能是新路线都没胜过精英，也可能是忘了换代。随机数的抽取顺序不同，结果也可能不同。</p>
+<details class="tip"><summary>有 60 个个体，就一定换代了吗？</summary>
+<p><code>0 60</code> 只说明新列表装满了。保留 <code>gens=1</code>，把下面两行临时放在 <code>for gen</code> 循环最前面，第一行和算 fits 的那行对齐。</p>
+<pre><code>if gen == 1:
+    print(pop == new_pop)</code></pre>
+<p>第 1 代还没排序。若打印 False，说明当前种群和刚生成的种群不同。先看 <code>pop = new_pop</code> 是否在 while 外、for 内。打印 True 表示两份内容相同，再核对赋值位置。查完删掉这两行。</p></details>
 <h3>第三步　恢复完整运行</h3>
 <p>去掉循环内的临时打印。恢复末尾默认调用，先核对下面三个数。</p><pre><code>best, best_len, history = run_tsp(dist)
 print(len(history), history[-1], best_len)</code></pre>
@@ -3906,7 +4004,7 @@ if best is not None:
       {quality:true, label:"best_len 不超过 9000", code:`best_len <= 9000`},
       {label:"history 共 201 项，单调不增，末项等于最优值", code:`history[-1] == best_len and len(history) == 201 and all(history[i] >= history[i + 1] for i in range(200))`},
     ],
-    hints:["fits = [tour_length(t, dist) for t in pop]，order 排序后 pop、fits 都按 order 重排。","best 更新：if best_len is None or fits[0] < best_len: best, best_len = pop[0][:], fits[0]。","生成子代照示例的 run_tsp 写：抽 3 个下标锦标赛，random.random() 控制交叉和变异概率。"],
+    hints:["fits = [tour_length(t, dist) for t in pop]，order 排序后 pop、fits 都按 order 重排。","best 更新：if best_len is None or fits[0] < best_len: best, best_len = pop[0][:], fits[0]。","每个子代用两组独立的候选下标。只追加最终的 child。等 while 结束，在 for 里面写 pop = new_pop。"],
     answer:`import math
 import random
 
@@ -4065,6 +4163,15 @@ for line in lines:
 <h2>读完存成什么样</h2>
 <p>存成三层列表 <code>jobs[j][op]</code>：工件 <span class="math">j</span> 的某道工序（下标 <code>op</code>）的可选列表，每项是 <code>(机器号, 时间)</code>。机器号减 1，从 0 开始，和 TSP 城市编号一个道理。工件 1 工序 1 存成 <code>[(0, 5), (2, 4)]</code>：0 号机器（即 <span class="math">M<sub>1</sub></span>）做 5，2 号机器（<span class="math">M<sub>3</sub></span>）做 4。</p>
 <p>和 TSP 对照：TSP 读的是坐标，还要再算距离矩阵。FJSP 读完 <code>jobs</code> 就能直接用，加工时间都在里面。</p>
+<h3>试着读完一个小文件</h3>
+<p>下面只有 1 个工件、2 台机器。先用手指着数字读，每读完一道工序，记下 <code>i</code> 和这道工序的 <code>options</code>。第三个数仍只作说明。</p>
+<pre><code>1 2 1.5
+2 2 1 5 2 4 1 2 3</code></pre>
+<p>跳过表头，<code>i = 3</code>。读到工序数 2，移到 4。每读一个数量，前进 1 位。每读一对机器号和时间，前进 2 位。给 <code>range</code> 的工序数和选项数要先用 <code>int</code> 转成整数。</p>
+<details class="tip"><summary>读完后核对下标和列表</summary>
+<p>第一道读到 2，接着读两对数 (1,5)、(2,4)。机器号减 1，得到 <code>[(0,5),(1,4)]</code>。此时 <code>i = 9</code>。</p>
+<p>第二道读到 1，只读一对 (2,3)，得到 <code>[(1,3)]</code>。此时 <code>i = 12</code>，正好读完。最外层列表只装一个工件。</p>
+<pre><code>jobs = [[[(0,5),(1,4)], [(1,3)]]]</code></pre></details>
 <h2>读文件和 TSP 一样</h2>
 <p>14-1 下载的 zip 解压后，把 MK01.txt 和你的 .py 放同一文件夹，读法和读 eil51.txt 完全一样：</p>
 <pre><code>with open("MK01.txt") as f:
@@ -4158,6 +4265,12 @@ print(machine, t)    # 2 4</code></pre>
 第 2 个 0：工件 1 工序 2
 第 2 个 1：工件 2 工序 2</code></pre>
 <p>读法：从左到右逐个排，轮到谁就排谁的下一道工序。两个工件各 2 道工序，<span class="math">OS<sub class="rm">seq</sub></span> 长 4，0 和 1 各出现 2 次。MK01 有 55 道工序，<span class="math">MS</span> 和 <span class="math">OS<sub class="rm">seq</sub></span> 就都是长 55。</p>
+<figure class="seqDiagram">
+<svg viewBox="0 0 324 274" role="img" aria-label="从左到右读 os_seq，四步依次取 ms 下标 0、2、1、3，对应的选项下标依次为 0、0、0、1。">
+<text x="13" y="23" class="label" style="text-anchor:start">os_seq = [0, 1, 0, 1]</text><text x="309" y="23" style="text-anchor:end">工件下标</text><text x="48" y="49" class="minor">第 1 步</text><rect x="15" y="57" width="66" height="51" rx="7" class="sky"/><text x="48" y="78" class="ink">工件 1</text><text x="48" y="97" class="ink">第 1 道</text><path class="wire" d="M48 109C48 132 48 133 48 153"/><path d="M44 150h8l-4 6z" fill="var(--blue)"/><text x="124" y="49" class="minor">第 2 步</text><rect x="91" y="57" width="66" height="51" rx="7" class="sea"/><text x="124" y="78" class="ink">工件 2</text><text x="124" y="97" class="ink">第 1 道</text><path class="wire alt" d="M124 109C124 132 200 133 200 153"/><path d="M196 150h8l-4 6z" fill="var(--seq-alt)"/><text x="200" y="49" class="minor">第 3 步</text><rect x="167" y="57" width="66" height="51" rx="7" class="sky"/><text x="200" y="78" class="ink">工件 1</text><text x="200" y="97" class="ink">第 2 道</text><path d="M200 109C200 132 124 133 124 153" fill="none" stroke="var(--panel)" stroke-width="6"/><path class="wire" d="M200 109C200 132 124 133 124 153"/><path d="M120 150h8l-4 6z" fill="var(--blue)"/><text x="276" y="49" class="minor">第 4 步</text><rect x="243" y="57" width="66" height="51" rx="7" class="sea"/><text x="276" y="78" class="ink">工件 2</text><text x="276" y="97" class="ink">第 2 道</text><path class="wire alt" d="M276 109C276 132 276 133 276 153"/><path d="M272 150h8l-4 6z" fill="var(--seq-alt)"/><rect x="15" y="159" width="66" height="76" rx="7" class="pale"/><rect x="15" y="159" width="66" height="26" rx="6" class="sky"/><text x="48" y="177" class="label ink">ms[0]</text><text x="48" y="204" style="font-weight:700">选项 0</text><text x="48" y="224">机器 1</text><rect x="91" y="159" width="66" height="76" rx="7" class="pale"/><rect x="91" y="159" width="66" height="26" rx="6" class="sky"/><text x="124" y="177" class="label ink">ms[1]</text><text x="124" y="204" style="font-weight:700">选项 0</text><text x="124" y="224">机器 2</text><rect x="167" y="159" width="66" height="76" rx="7" class="pale"/><rect x="167" y="159" width="66" height="26" rx="6" class="sea"/><text x="200" y="177" class="label ink">ms[2]</text><text x="200" y="204" style="font-weight:700">选项 0</text><text x="200" y="224">机器 1</text><rect x="243" y="159" width="66" height="76" rx="7" class="pale"/><rect x="243" y="159" width="66" height="26" rx="6" class="sea"/><text x="276" y="177" class="label ink">ms[3]</text><text x="276" y="204" style="font-weight:700">选项 1</text><text x="276" y="224">机器 2</text><text x="13" y="261" class="label" style="text-anchor:start">ms = [0, 0, 0, 1]</text><text x="309" y="261" style="text-anchor:end">按固定工序查</text>
+</svg>
+<figcaption>第 2 步读到 1，第一次排工件 2。工件 1 已占前两格，所以查 <code>ms[2]</code>。这里的 0 表示选第一个选项。</figcaption>
+</figure>
 <h2>合法编码长什么样</h2>
 <ul>
 <li><span class="math">MS</span> 长度等于总工序数，每位在该工序可选范围内。</li>
@@ -4266,7 +4379,7 @@ print("合法吗：", is_legal(jobs, ms, os_seq))
 <h2>排一道工序，要等两个时间</h2>
 <p>按 <span class="math">OS<sub class="rm">seq</sub></span> 从左到右排。轮到一道工序时，它的机器由 <span class="math">MS</span> 定好了。开始时间取两个时间的较大者：工件就绪时间 <span class="math">r</span>（上一道工序结束的时刻），所选机器空闲时间 <span class="math">a</span>。开始 <span class="math">s = <span class="rm">max</span>{r, a}</span>，结束 <span class="math">s + t</span>，<span class="math">t</span> 是加工时间。两个约束都要满足：工序顺序不能乱，机器不能同时做两道。</p>
 <p>用 14-3 的编码 <code>ms = [0, 0, 0, 1]</code>、<code>os_seq = [0, 1, 0, 1]</code> 一步步排：</p>
-<table>
+<table class="wideTable timeSteps">
 <tr><th>步</th><th>工序</th><th>机器</th><th>开始 <span class="math">s = <span class="rm">max</span>{r, a}</span></th><th>结束</th><th>在等谁</th></tr>
 <tr><td>1</td><td>工件 1 工序 1</td><td><span class="math">M<sub>1</sub></span></td><td><span class="math"><span class="rm">max</span>{0, 0} = 0</span></td><td>3</td><td>都不等</td></tr>
 <tr><td>2</td><td>工件 2 工序 1</td><td><span class="math">M<sub>1</sub></span></td><td><span class="math"><span class="rm">max</span>{0, 3} = 3</span></td><td>7</td><td>等机器</td></tr>
@@ -4312,6 +4425,13 @@ machine, t = options[choice]  # machine = 1，t = 3</code></pre>
     job_ready[j] = end
     machine_ready[machine] = end
     schedule.append((machine, j, start, end))</code></pre>
+<h3>换一个先开工的工件</h3>
+<p>前面 <code>ms[1]</code> 和 <code>ms[2]</code> 都是 0。即使这两次读反了，算出来也一样。把练习末尾的两行暂时改成下面这样，先猜第一步读哪一位，再点「运行」。</p>
+<pre><code>ms = [1, 0, 0, 0]
+os_seq = [1, 0, 0, 1]</code></pre>
+<p>第一步排工件 2 的第一道，读 <code>ms[2 + 0]</code> 得 0。若按出场顺序读 <code>ms[0]</code> 会得到 1，这道工序却只有一个选项，下标 1 会越界。</p>
+<p>工件 2 在 <span class="math">M<sub>1</sub></span> 上做 0–4 和 4–6，工件 1 在 <span class="math">M<sub>2</sub></span> 上做 0–5 和 5–7。两台机器都在时刻 0 开工，最后完工时刻是 7。提交前把这两行改回原值。</p>
+<h3>看懂解码的返回值</h3>
 <p>最后 <code>makespan = max(job_ready)</code>，<code>schedule</code> 是每道工序的 <code>(机器号, 工件号, 开始, 结束)</code>。示例最后打印 <code>@@GANTT@@</code> 标记行，网页据此画甘特图：横轴是时间，每行一台机器，条里的数字是工件号。同色条是同一工件，它的工序从左到右依次出现，条和条之间的空白就是机器空闲。</p>
 <p>这行标记只在站内画图用，自己电脑上删掉。想自己画甘特图，用 matplotlib 的横条图，每道工序一条：</p>
 <pre><code>import matplotlib.pyplot as plt
@@ -4419,13 +4539,14 @@ print(schedule)
 def random_individual(jobs, flat):
     return random_ms(flat), random_os(jobs)</code></pre>
 <h2>评价一个种群</h2>
+<p>练习里的小车间有两台机器，已给出 <code>n_machines = 2</code>。读 MK 文件时，机器数由 <code>parse_mk</code> 返回。把两种情况都写成变量，就能共用下面的代码。</p>
 <pre><code>fits = [decode(jobs, n_machines, ind[0], ind[1])[0] for ind in pop]
 order = sorted(range(len(pop)), key=lambda i: fits[i])
 best = pop[order[0]]</code></pre>
 <p>个体 <code>ind</code> 是一个二元组。取 <code>ind[0]</code> 得 MS，取 <code>ind[1]</code> 得工序排序。解码后又得到一对结果，取这次的第 0 项才是完工时间。</p>
 <pre><code>ind = ([1, 0, 0, 0], [1, 0, 1, 0])
 ms, os_seq = ind
-value, schedule = decode(jobs, 2, ms, os_seq)
+value, schedule = decode(jobs, n_machines, ms, os_seq)
 print(value)   # 7</code></pre>
 <p>对照练习的 4 个个体。表里的数字串按位读取，0001 代表 [0,0,0,1]。</p><table>
 <tr><th>原下标</th><th>MS</th><th>工序排序</th><th>两工件完工时刻</th><th><span class="math">C<sub class="rm">max</sub></span></th></tr>
@@ -4479,7 +4600,7 @@ for k in range(5):
     answer:1,
     explain:"每次调用 random_ms 先抽一次，决定整条机器层的生成方法。60 次的实际数量不固定。" },
   task:{
-    prompt:`<p>补全 <code>random_os(jobs)</code>，再评价下面 4 个个体：<code>fits</code> 是每个个体的 <span class="math">C<sub class="rm">max</sub></span>，<code>best_index</code> 是最优个体编号，<code>parent</code> 是锦标赛抽 <code>[0, 2, 3]</code> 的胜出者。</p>`,
+    prompt:`<p>本题有两台机器，<code>n_machines = 2</code>。补全 <code>random_os(jobs)</code>，再评价下面 4 个个体：<code>fits</code> 是每个个体的 <span class="math">C<sub class="rm">max</sub></span>，<code>best_index</code> 是最优个体编号，<code>parent</code> 是锦标赛抽 <code>[0, 2, 3]</code> 的胜出者。</p>`,
     starter:`import random
 
 ` + DECODE_FN + `
@@ -4491,6 +4612,7 @@ def random_os(jobs):
 
 jobs = [[[(0, 3), (1, 5)], [(1, 2)]],
         [[(0, 4)], [(0, 2), (1, 3)]]]
+n_machines = 2
 pop = [([0, 0, 0, 1], [0, 1, 0, 1]),
        ([1, 0, 0, 0], [1, 0, 1, 0]),
        ([0, 0, 0, 0], [0, 0, 1, 1]),
@@ -4511,7 +4633,7 @@ print("随机 os_seq：", random_os(jobs))
       {label:"random_os 每个工件出现 2 次", code:`sorted(random_os(jobs)) == [0, 0, 1, 1]`},
       {label:"工件各有 2、3 道工序时，次数仍然正确", code:`sorted(random_os([[[(0,1)]]*2, [[(1,1)]]*3])) == [0,0,1,1,1]`},
     ],
-    hints:["random_os：base = []，for j, job in enumerate(jobs): base += [j] * len(job)，再 return shuffled(base)。","fits = [decode(jobs, 2, ind[0], ind[1])[0] for ind in pop]。","best_index = min(range(len(fits)), key=lambda i: fits[i])；parent = tournament(pop, fits, [0, 2, 3])。"],
+    hints:["random_os：base = []，for j, job in enumerate(jobs): base += [j] * len(job)，再 return shuffled(base)。","fits = [decode(jobs, n_machines, ind[0], ind[1])[0] for ind in pop]。","best_index = min(range(len(fits)), key=lambda i: fits[i])；parent = tournament(pop, fits, [0, 2, 3])。"],
     answer:`import random
 
 ` + DECODE_FN + `
@@ -4525,12 +4647,13 @@ def random_os(jobs):
 
 jobs = [[[(0, 3), (1, 5)], [(1, 2)]],
         [[(0, 4)], [(0, 2), (1, 3)]]]
+n_machines = 2
 pop = [([0, 0, 0, 1], [0, 1, 0, 1]),
        ([1, 0, 0, 0], [1, 0, 1, 0]),
        ([0, 0, 0, 0], [0, 0, 1, 1]),
        ([1, 0, 0, 1], [0, 1, 1, 0])]
 
-fits = [decode(jobs, 2, ind[0], ind[1])[0] for ind in pop]
+fits = [decode(jobs, n_machines, ind[0], ind[1])[0] for ind in pop]
 best_index = min(range(len(fits)), key=lambda i: fits[i])
 parent = tournament(pop, fits, [0, 2, 3])
 print("fits：", fits)
@@ -4551,13 +4674,12 @@ p2 = [1, 3, 0, 2, 3, 1, 2, 0]</code></pre>
 <p>OX 的做法是保留 p1 的一段，其余按 p2 顺序填、跳过段里已有的。保留 p1 位置 2–3 的 <code>[2, 3]</code> 后，p2 里去掉所有 2 和 3 只剩 <code>[1, 0, 1, 0]</code>——4 个数要填 6 个空位，填不满。问题出在工件号重复出现：OX 假设每个元素只出现一次，<span class="math">OS<sub class="rm">seq</sub></span> 里每个工件出现好几次，按值去重会把次数弄乱。</p>
 <h2>POX：保住一半工件的位置</h2>
 <p>POX（优先顺序交叉）换个思路：随机选一半工件放进集合 <code>keep</code>，这些工件保留在 p1 的位置，其余工件按 p2 的顺序填空位。还是上面两个父代，<code>keep = {0, 2}</code>：</p>
-<table>
-<tr><th>步</th><th>序列</th></tr>
-<tr><td>p1</td><td>[0, 1, 2, 3, 0, 1, 2, 3]</td></tr>
-<tr><td>保留 keep 工件在 p1 的位置</td><td>[0, -1, 2, -1, 0, -1, 2, -1]</td></tr>
-<tr><td>p2 去掉 keep 工件，剩下的顺序</td><td>fill = [1, 3, 3, 1]</td></tr>
-<tr><td>从左到右填空位</td><td>[0, 1, 2, 3, 0, 3, 2, 1]</td></tr>
-</table>
+<figure class="seqDiagram">
+<svg viewBox="0 0 324 312" role="img" aria-label="父代 p1 保留工件 0、2，得到 [0,-1,2,-1,0,-1,2,-1]。父代 p2 依次提供 1、3、3、1，子代为 [0,1,2,3,0,3,2,1]。">
+<text x="14" y="24" style="text-anchor:start;font-weight:700">① 从 p1 保留工件号 0 和 2 的位置</text><text x="14" y="145" style="text-anchor:start;font-weight:700">② 从 p2 依次取出 1 和 3，填入空位</text><path d="M12 120H312" stroke="var(--line)"/><text x="24" y="55" class="label">p1</text><rect x="45.5" y="36" width="29" height="28" rx="5" class="sky"/><text x="60" y="55" class="ink">0</text><rect x="79.5" y="36" width="29" height="28" rx="5" class="pale"/><text x="94" y="55" class="minor">1</text><rect x="113.5" y="36" width="29" height="28" rx="5" class="sky"/><text x="128" y="55" class="ink">2</text><rect x="147.5" y="36" width="29" height="28" rx="5" class="pale"/><text x="162" y="55" class="minor">3</text><rect x="181.5" y="36" width="29" height="28" rx="5" class="sky"/><text x="196" y="55" class="ink">0</text><rect x="215.5" y="36" width="29" height="28" rx="5" class="pale"/><text x="230" y="55" class="minor">1</text><rect x="249.5" y="36" width="29" height="28" rx="5" class="sky"/><text x="264" y="55" class="ink">2</text><rect x="283.5" y="36" width="29" height="28" rx="5" class="pale"/><text x="298" y="55" class="minor">3</text><text x="24" y="101">保留</text><rect x="45.5" y="82" width="29" height="28" rx="5" class="sky"/><text x="60" y="101" class="ink">0</text><rect x="79.5" y="82" width="29" height="28" rx="5" class="slot"/><text x="94" y="101" class="minor">-1</text><rect x="113.5" y="82" width="29" height="28" rx="5" class="sky"/><text x="128" y="101" class="ink">2</text><rect x="147.5" y="82" width="29" height="28" rx="5" class="slot"/><text x="162" y="101" class="minor">-1</text><rect x="181.5" y="82" width="29" height="28" rx="5" class="sky"/><text x="196" y="101" class="ink">0</text><rect x="215.5" y="82" width="29" height="28" rx="5" class="slot"/><text x="230" y="101" class="minor">-1</text><rect x="249.5" y="82" width="29" height="28" rx="5" class="sky"/><text x="264" y="101" class="ink">2</text><rect x="283.5" y="82" width="29" height="28" rx="5" class="slot"/><text x="298" y="101" class="minor">-1</text><text x="24" y="176" class="label">p2</text><rect x="45.5" y="157" width="29" height="28" rx="5" class="sea"/><text x="60" y="176" class="ink">1</text><rect x="79.5" y="157" width="29" height="28" rx="5" class="sea"/><text x="94" y="176" class="ink">3</text><rect x="113.5" y="157" width="29" height="28" rx="5" class="pale"/><text x="128" y="176" class="minor">0</text><rect x="147.5" y="157" width="29" height="28" rx="5" class="pale"/><text x="162" y="176" class="minor">2</text><rect x="181.5" y="157" width="29" height="28" rx="5" class="sea"/><text x="196" y="176" class="ink">3</text><rect x="215.5" y="157" width="29" height="28" rx="5" class="sea"/><text x="230" y="176" class="ink">1</text><rect x="249.5" y="157" width="29" height="28" rx="5" class="pale"/><text x="264" y="176" class="minor">2</text><rect x="283.5" y="157" width="29" height="28" rx="5" class="pale"/><text x="298" y="176" class="minor">0</text><text x="24" y="241" class="label">fill</text><rect x="79.5" y="222" width="29" height="28" rx="5" class="sea"/><text x="94" y="241" class="ink">1</text><rect x="147.5" y="222" width="29" height="28" rx="5" class="sea"/><text x="162" y="241" class="ink">3</text><rect x="215.5" y="222" width="29" height="28" rx="5" class="sea"/><text x="230" y="241" class="ink">3</text><rect x="283.5" y="222" width="29" height="28" rx="5" class="sea"/><text x="298" y="241" class="ink">1</text><text x="24" y="291">子代</text><rect x="45.5" y="272" width="29" height="28" rx="5" class="sky"/><text x="60" y="291" class="ink">0</text><rect x="79.5" y="272" width="29" height="28" rx="5" class="sea"/><text x="94" y="291" class="ink">1</text><rect x="113.5" y="272" width="29" height="28" rx="5" class="sky"/><text x="128" y="291" class="ink">2</text><rect x="147.5" y="272" width="29" height="28" rx="5" class="sea"/><text x="162" y="291" class="ink">3</text><rect x="181.5" y="272" width="29" height="28" rx="5" class="sky"/><text x="196" y="291" class="ink">0</text><rect x="215.5" y="272" width="29" height="28" rx="5" class="sea"/><text x="230" y="291" class="ink">3</text><rect x="249.5" y="272" width="29" height="28" rx="5" class="sky"/><text x="264" y="291" class="ink">2</text><rect x="283.5" y="272" width="29" height="28" rx="5" class="sea"/><text x="298" y="291" class="ink">1</text><path class="wire" d="M60 65C60 72 60 73 60 77"/><path d="M56 74h8l-4 6z" fill="var(--blue)"/><path class="wire" d="M128 65C128 72 128 73 128 77"/><path d="M124 74h8l-4 6z" fill="var(--blue)"/><path class="wire" d="M196 65C196 72 196 73 196 77"/><path d="M192 74h8l-4 6z" fill="var(--blue)"/><path class="wire" d="M264 65C264 72 264 73 264 77"/><path d="M260 74h8l-4 6z" fill="var(--blue)"/><path class="wire alt" d="M60 186C60 203 94 203 94 217"/><path d="M90 214h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M94 251C94 260 94 261 94 267"/><path d="M90 264h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M94 186C94 203 162 203 162 217"/><path d="M158 214h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M162 251C162 260 162 261 162 267"/><path d="M158 264h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M196 186C196 203 230 203 230 217"/><path d="M226 214h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M230 251C230 260 230 261 230 267"/><path d="M226 264h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M230 186C230 203 298 203 298 217"/><path d="M294 214h8l-4 6z" fill="var(--seq-alt)"/><path class="wire alt" d="M298 251C298 260 298 261 298 267"/><path d="M294 264h8l-4 6z" fill="var(--seq-alt)"/>
+</svg>
+<figcaption>蓝格按 <code>p1</code> 的位置保留。把 <code>p2</code> 中的绿格从左往右读成 <code>fill = [1, 3, 3, 1]</code>，依次填到标有 −1 的四个空位。</figcaption>
+</figure>
 <p>为什么合法：keep 工件的位置和数量来自 p1，其余工件的数量来自 p2，两边每个工件的出现次数本来就对，拼完还是对。子代保留了 p1 里一半工件的相对位置，另一半工件的相对顺序来自 p2。</p>
 <pre><code>def pox(p1, p2, keep):
     child = [-1] * len(p1)
@@ -4591,7 +4713,7 @@ choices = [1, 0, 0, 0]   # 0 取 p1，1 取 p2
 <p>生成一个子代时，两层一起交叉：<span class="math">MS</span> 逐位取，<span class="math">OS<sub class="rm">seq</sub></span> 用 POX，<code>keep</code> 每次重新随机选一半工件。交叉率 0.9：90% 概率交叉，10% 直接拷贝父代 1。<code>choices</code> 和 <code>keep</code> 每次生成子代时这样随机：</p>
 <pre><code>choices = [random.randint(0, 1) for _ in range(total)]  # total 是总工序数
 keep = set(shuffled(list(range(len(jobs))))[:len(jobs) // 2])</code></pre>
-<p><code>keep</code> 那行从右往左读：工件号列表打乱（11-2 的 <code>shuffled</code>），取前一半（切片，<code>//</code> 整除），再转成集合方便判断 <code>j in keep</code>。</p>
+<p><code>keep</code> 那行从右往左读：工件号列表打乱（第 11 章《拷贝、随机数与种子》里的 <code>shuffled</code>），取前一半（切片，<code>//</code> 整除），再转成集合方便判断 <code>j in keep</code>。</p>
 <p>例如工件号 [0,1,2,3] 打乱成 [2,0,3,1]，前一半是 [2,0]，转成集合就是 {0,2}。keep 管的是整组工件号。choices 管的是每道工序从哪个父代取机器选择。</p>
 <h2>把两层合起来解码</h2>
 <p>示例换回两个工件。排序层的父代分别是 [0,1,0,1] 和 [1,0,1,0]，保留工件 0 后得到 [0,−1,0,−1]，按第二个父代的顺序填入两个 1，得到 [0,1,0,1]。配合上面得到的 [1,0,0,1]，两工件分别在时刻 7 和 10 完成。这次子代的完工时间是 10。</p>
@@ -4766,7 +4888,7 @@ print("原样：", ms, os_seq)
 <tr><th>块</th><th>来自</th><th>干什么</th></tr>
 <tr><td><code>parse_mk</code></td><td>14-2</td><td>读 MK01.txt 成 jobs</td></tr>
 <tr><td><code>decode</code></td><td>14-4</td><td>解码排程、算 makespan</td></tr>
-<tr><td><code>shuffled</code>、<code>tournament</code></td><td>11-2、13-1</td><td>打乱、选父代</td></tr>
+<tr><td><code>shuffled</code>、<code>tournament</code></td><td>11-2 拷贝、随机数与种子<br>13-1 锦标赛选择</td><td>打乱、选父代</td></tr>
 <tr><td><code>flatten_jobs</code>、<code>random_ms</code>、<code>random_os</code>、<code>random_individual</code></td><td>15-1</td><td>生成随机个体</td></tr>
 <tr><td><code>crossover_ms</code>、<code>pox</code></td><td>15-2</td><td>两层交叉</td></tr>
 <tr><td><code>mutate_ms</code>、<code>mutate_os</code>、精英两层拷贝</td><td>15-3</td><td>变异和精英保留</td></tr>
@@ -4790,9 +4912,21 @@ print("原样：", ms, os_seq)
 <tr><td>第一次抽签</td><td>新下标 [3,2,3]，分数都为 10</td><td>取先遇到的 3，即原个体 0</td></tr>
 <tr><td>第二次抽签</td><td>新下标 [0,1,3]，分数 7、9、10</td><td>取 0，即原个体 1</td></tr>
 </table>
-<p>这对父代正好是 15-2 示例里的 p1 和 p2。假设交叉抽到 0.4，取 <code>choices = [1,0,0,0]</code>、<code>keep = {0}</code>，得到 <code>([1,0,0,1], [0,1,0,1])</code>。</p>
+<p>锦标赛返回整个个体。先把两个父代的两层分开看。</p>
+<pre><code>p1 = ([0,0,0,1], [0,1,0,1])
+p2 = ([1,0,0,0], [1,0,1,0])</code></pre>
+<p>交叉抽到 0.4，小于 0.9。两个父代各取第 0 项，交给机器层交叉。各取第 1 项，交给 POX。若把整个 p1 传进去，函数只看见两项，原来四道工序就对不上了。</p>
+<pre><code>choices = [1,0,0,0]
+keep = {0}
+ms = crossover_ms(p1[0], p2[0], choices)
+os_seq = pox(p1[1], p2[1], keep)</code></pre>
+<p>机器层首位从 p2 取 1，后三位从 p1 取 0、0、1，得到 <code>[1,0,0,1]</code>。排序层保留 p1 中工件 0 的两个位置，再填两个 1，得到 <code>[0,1,0,1]</code>。若没交叉，就分别复制 <code>p1[0][:]</code> 和 <code>p1[1][:]</code>。两条分支接下来都要尝试变异。</p>
 <p>机器层变异抽到 0.2，选位置 3，把原来的 1 改为 0。排序层抽到 0.8，保持不变。新个体变为 <code>([1,0,0,0], [0,1,0,1])</code>。回到 14-4 的解码规则，两个工件分别在 7 和 6 完工，评价为 7。</p>
-<p>加上这名子代，现在已有 2 个个体。再生成两个，假设下一次评价的 4 个分数是 [7,7,9,10]，历史就从 [7] 变成 [7,7]。实际程序先填满再统一评价。</p><h2>在练习里分三次运行</h2>
+<p>变异判断都做完后，写 <code>new_pop.append((ms, os_seq))</code>。内层括号把两条列表合成一个个体，外层括号把它交给 append。这行和判断交叉的 if 左边对齐，别缩进到某个变异分支里。</p>
+<p>加上这个子代，现在已有 2 个个体。再生成两个，假设下一次评价的 4 个分数是 [7,7,9,10]，历史就从 [7] 变成 [7,7]。实际程序先填满再统一评价。</p>
+<h3>把四道工序换成 MK02 的 58 道</h3>
+<p>MK02 有 10 个工件、58 道工序。机器层和排序层都要有 58 项。交叉时，<code>choices</code> 要抽 58 次，<code>keep</code> 从 10 个工件中选 5 个。每次交叉都按 15-2 的办法重新抽，别把手算的四个数写死。</p>
+<h2>在练习里分三次运行</h2>
 <p>示例使用 MK01，已知最优为 40。练习使用 MK02，比较基准换成 26。先找练习末尾读取 MK02 之后调用函数的那一行。只改调用处，保留函数定义的默认参数。前两次点「运行」，最后才点「提交判题」。</p>
 <h3>第一步　只评价第 0 代</h3>
 <p>在 for 循环里完成前三个 TODO。下面按循环体内的相对缩进写，放回函数时，第一行要和原来的 pass 对齐。</p><pre><code>fits = [decode(jobs, n_machines, ind[0], ind[1])[0] for ind in pop]
@@ -4815,6 +4949,11 @@ pop = new_pop</code></pre>
 <p>再把末尾调用改成下面两行。第一条临时打印应得到 <code>0 60</code>，表示第 0 代生成了 60 个下一代个体。历史有 2 项，第 2 项不能比第 1 项大。</p><pre><code>best, best_fit, history = run_fjsp(jobs, n_machines, gens=1)
 print(len(history), history)</code></pre>
 <p>本站参考代码用默认的 <code>seed=1</code>，MK02 的前两项是 <code>[46, 45]</code>。换代后找到的排程比原来早 1 个时间单位完工。随机数的抽取顺序不同，结果也可能不同。</p>
+<details class="tip"><summary>有 60 个个体，就一定换代了吗？</summary>
+<p><code>0 60</code> 只说明新列表装满了。保留 <code>gens=1</code>，把下面两行临时放在 <code>for gen</code> 循环最前面，第一行和算 fits 的那行对齐。</p>
+<pre><code>if gen == 1:
+    print(pop == new_pop)</code></pre>
+<p>第 1 代还没排序。若打印 False，说明当前种群和刚生成的种群不同。先看 <code>pop = new_pop</code> 是否在 while 外、for 内。打印 True 表示两份内容相同，再核对赋值位置。查完删掉这两行。</p></details>
 <h3>第三步　恢复完整运行</h3>
 <p>去掉循环内的临时打印。恢复末尾默认调用，先核对下面三个数。</p><pre><code>best, best_fit, history = run_fjsp(jobs, n_machines)
 print(len(history), history[-1], best_fit)</code></pre>
@@ -4868,7 +5007,7 @@ print("@@GANTT@@ " + str(best_fit) + " | " + ";".join([
     answer:1,
     explain:"见过 42 后，历史最好值至多为 42。即使新一代没有更好的解，也应该继续记 42。" },
   task:{
-    prompt:`<p>先用 gens=0 和 gens=1 分步运行，再恢复默认参数提交。补全 <code>run_fjsp</code> 的迭代循环，跑 MK02（最优 26）。结果存 <code>best</code>、<code>best_fit</code>、<code>history</code>。保留骨架末尾生成的时间表。完工时间单独评价。</p>`,
+    prompt:`<p>先用 gens=0 和 gens=1 分步运行，再恢复默认参数提交。补全 <code>run_fjsp</code> 的迭代循环，跑 MK02（最优 26）。结果存 <code>best</code>、<code>best_fit</code>、<code>history</code>。用骨架里的交叉和变异函数，保留时间表。完工时间单独评价。</p>`,
     starter:`import random
 
 ` + PARSE_MK_FN + `
@@ -4980,61 +5119,7 @@ addTest("12-2", {label:"换坐标后重新算距离", code:"build_dist([(0,0),(6
 addTest("14-2", {label:"读一个工件、两道工序的小算例", code:"parse_mk(['1 2 1','2 1 2 7 1 1 4']) == ([[[(1,7)],[(0,4)]]],2)"});
 addTest("14-4", {label:"换加工时间，重新排两道工序", code:"decode([[[(0,4)],[(0,2)]]],1,[0,0],[0,0]) == (6,[(0,0,0,4),(0,0,4,6)])"});
 
-// 只在小算例里记录评价、选父代和产生子代的过程。返回前还原原函数。
-const tspProbe = `
-def _cost(t, d):
-    return sum(d[t[i-1]][t[i]] for i in range(len(t)))
 
-def _probe(n, size, seed):
-    global tour_length, tournament, ox, swap_mutate, reverse_mutate
-    length, select, cross, swap, rev = tour_length, tournament, ox, swap_mutate, reverse_mutate
-    d = [[0 if i == j else 1 + ((i+j)*7 + i*j*13 + seed) % 47 for i in range(n)] for j in range(n)]
-    cities = list(range(n))
-    rows, parents = [], []
-    calls = [0,0,0,0]
-    def measure(t, dist):
-        score = length(t, dist)
-        assert sorted(t) == cities and score == _cost(t, d)
-        rows.append((t[:], score))
-        parents.append((t, t[:]))
-        return score
-    def pick(pop, fits, cand):
-        assert len(pop) == len(fits) == size
-        assert len(rows) % size == 0
-        calls[3] += 1
-        return select(pop, fits, cand)
-    def child(op, k, args):
-        before = [p[:] for p in args[:-2]]
-        value = op(*args)
-        assert sorted(value) == cities
-        assert list(args[:-2]) == before
-        calls[k] += 1
-        return value
-    try:
-        tour_length, tournament = measure, pick
-        ox = lambda a,b,i,j: child(cross, 0, (a,b,i,j))
-        swap_mutate = lambda a,i,j: child(swap, 1, (a,i,j))
-        reverse_mutate = lambda a,i,j: child(rev, 2, (a,i,j))
-        route, score, log = run_tsp(d, size, 8, seed)
-    finally:
-        tour_length, tournament, ox, swap_mutate, reverse_mutate = length, select, cross, swap, rev
-    if len(rows) != 9*size or len(log) != 9 or min(calls) < 1:
-        return False
-    if any(t != saved for t, saved in parents):
-        return False
-    elite = []
-    for g in range(9):
-        group = rows[g*size:(g+1)*size]
-        if g and not any(row in group for row in elite):
-            return False
-        low = min(v for t,v in group)
-        elite = [row for row in group if row[1] == low]
-        if log[g] != low:
-            return False
-    return (route, score) in elite
-`;
-addTest("13-3", {label:"小算例核对每代规模、选父代、交叉、两种变异、精英保留及父代不变",
-  setup:tspProbe, code:"_probe(7, 8, 11) and _probe(9, 11, 23)"});
 
 // 按原始 MK02 核对每道工序。独立检查时间区间，不调用学生写的 decode。
 const scheduleProbe = PARSE_MK_FN.replace("def parse_mk", "def _read_mk") +
@@ -5076,32 +5161,146 @@ def _check_schedule(ms, order, rows):
 addTest("15-4", {label:"按 MK02 核对机器资格、加工时长、工序顺序、机器冲突和完工时间",
   setup:scheduleProbe, code:"_check_schedule(best[0], best[1], schedule)"});
 
-// 在两工件算例上核对迭代记录，避免把同一个可行排程重复记作多代。
-const fjspProbe = `
-def _probe_fjsp():
-    global decode, tournament
-    real_decode, select = decode, tournament
-    jobs = [[[(0,3),(1,2)],[(1,2)]], [[(0,4)],[(1,3),(0,1)]]]
-    scores, picks = [], []
-    def measure(jobs, machines, ms, order):
-        result = real_decode(jobs, machines, ms, order)
-        scores.append(result[0])
+// 用骨架的函数记录小算例里真正产生、传递和评价的个体。无需匹配源码或最优值轨迹。
+// 每次锦标赛返回一个父代。两个父代产生一个子代，交叉和变异的返回值逐层更新它。
+// 下一代必须包含这些子代及一份精英。按内容逐个扣除，保留重复次数，允许重排。
+const evolutionProbe = `
+def _generation_check(fj, size, seed):
+    global tour_length, tournament, ox, swap_mutate, reverse_mutate
+    global decode, crossover_ms, pox, mutate_ms, mutate_os
+    rounds = 6
+    n = size - 1
+    selected = tournament
+    if fj:
+        data = [[[(0,3),(1,5)],[(1,2),(2,5)]],
+                [[(2,1),(0,4)],[(0,2),(1,3)],[(2,4)]],
+                [[(0,5),(1,3),(2,2)],[(1,1),(2,5)]]]
+        flat = [op for job in data for op in job]
+        sequence = [j for j in range(len(data)) for op in data[j]]
+        evaluate = decode
+        ops = (crossover_ms, pox, mutate_ms, mutate_os)
+    else:
+        data = [[0 if i == j else 1 + ((i+j)*7 + i*j*13 + seed) % 47
+                 for i in range(n)] for j in range(n)]
+        evaluate = tour_length
+        ops = (ox, swap_mutate, reverse_mutate)
+    rows, families = [], []
+    counts = [0] * len(ops)
+    def freeze(ind):
+        return [ind[0][:], ind[1][:]] if fj else [ind[:]]
+    def measure(*args):
+        ind = args[2:4] if fj else args[0]
+        result = evaluate(*args)
+        value = result[0] if fj else result
+        if fj:
+            ms, order = ind
+            assert len(ms) == len(flat) and sorted(order) == sequence
+            assert all(0 <= v < len(flat[i]) for i,v in enumerate(ms))
+        else:
+            assert sorted(ind) == list(range(n))
+            assert value == sum(data[ind[i-1]][ind[i]] for i in range(n))
+        rows.append((freeze(ind),value,ind))
         return result
     def pick(pop, fits, cand):
-        assert len(pop) == len(fits) == 8
-        picks.append(len(scores))
-        return select(pop, fits, cand)
+        assert len(pop) == len(fits) == size and len(rows) % size == 0
+        assert len(cand) == 3 and all(0 <= i < size for i in cand)
+        parent = selected(pop, fits, cand)
+        assert any(parent == pop[i] and fits[i] == min(fits[j] for j in cand) for i in cand)
+        if not families or len(families[-1][0]) == 2:
+            families.append(([freeze(parent)], freeze(parent), len(rows), []))
+        else:
+            families[-1][0].append(freeze(parent))
+        return parent
+    def track(k):
+        def apply_op(*args):
+            parents, child, when, crossed = families[-1]
+            assert len(parents) == 2 and when == len(rows)
+            layer = k % 2 if fj else 0
+            cross = k < (2 if fj else 1)
+            before = [v[:] for v in args[:2 if cross else 1]]
+            if cross:
+                assert before == [p[layer] for p in parents]
+                crossed.append(layer)
+            else:
+                assert before[0] == child[layer]
+            result = ops[k](*args)
+            assert list(args[:len(before)]) == before
+            if not fj:
+                assert sorted(result) == list(range(n))
+            elif layer == 0:
+                assert len(result) == len(flat)
+                assert all(0 <= v < len(flat[i]) for i,v in enumerate(result))
+            else:
+                assert sorted(result) == sequence
+            child[layer] = result[:]
+            counts[k] += 1
+            return result
+        return apply_op
     try:
-        decode, tournament = measure, pick
-        ind, value, log = run_fjsp(jobs, 2, 8, 4, 17)
+        tournament = pick
+        if fj:
+            decode = measure
+            crossover_ms, pox = track(0), track(1)
+            mutate_ms, mutate_os = track(2), track(3)
+            answer, score, log = run_fjsp(data, 3, size, rounds, seed)
+        else:
+            tour_length = measure
+            ox, swap_mutate, reverse_mutate = track(0), track(1), track(2)
+            answer, score, log = run_tsp(data, size, rounds, seed)
     finally:
-        decode, tournament = real_decode, select
-    return (len(scores) == 40 and set(picks) == {8,16,24,32}
-            and log == [min(scores[:i]) for i in range(8,41,8)]
-            and log[-1] == value == real_decode(jobs, 2, ind[0], ind[1])[0])
+        tournament = selected
+        if fj:
+            decode = evaluate
+            crossover_ms, pox, mutate_ms, mutate_os = ops
+        else:
+            tour_length = evaluate
+            ox, swap_mutate, reverse_mutate = ops
+    if len(rows) != (rounds+1)*size or len(log) != rounds+1:
+        return "每代都要评价整个种群，第 0 代也要记入 history。"
+    if len(families) != rounds*(size-1) or any(len(f[0]) != 2 for f in families):
+        return "保留一个精英，其余位置各选两次父代，生成一个子代。"
+    if any(freeze(ind) != saved for saved, value, ind in rows):
+        return "父代被改动了。先拷贝，再交叉或变异。"
+    names = ["机器层交叉","POX 交叉","机器层变异","排序层变异"] if fj else ["OX 交叉","交换变异","逆序变异"]
+    for k in range(len(counts)):
+        if not counts[k]:
+            return "多轮都没有执行" + names[k] + "。检查概率条件和函数调用。"
+    elite = []
+    for g in range(rounds+1):
+        group = rows[g*size:(g+1)*size]
+        if g:
+            remaining = [v for v,_,_ in group]
+            for parents,child,when,crossed in families[(g-1)*(size-1):g*(size-1)]:
+                if fj and crossed and sorted(crossed) != [0,1]:
+                    return "一次交叉要同时处理机器层和排序层。"
+                if when != g*size or child not in remaining:
+                    return "第 " + str(g) + " 代没用上生成的子代。检查 append 和 while 结束后的 pop = new_pop。"
+                remaining.remove(child)
+            if remaining[0] not in elite:
+                return "上一代最优个体的拷贝没有保留下来。"
+        low = min(r[1] for r in group)
+        elite = [r[0] for r in group if r[1] == low]
+        if log[g] != low:
+            return "检查 best 的更新条件和 history.append 的缩进。"
+    if score != low or freeze(answer) not in elite:
+        return "返回的最优个体与评价结果不符。"
+    return ""
+
+def _diagnose_ga(fj):
+    for size,seed in [(8,11),(11,23)]:
+        try:
+            error = _generation_check(fj, size, seed)
+        except Exception:
+            return "小算例运行异常。检查父代选择、子代编码、函数参数和下标范围。"
+        if error:
+            return error
+    return ""
 `;
-addTest("15-4", {label:"小算例核对每代种群、选父代和最优值记录",
-  setup:fjspProbe, code:"_probe_fjsp()"});
+for (const id of ["13-3","15-4"]){
+  addTest(id, {label:"核对换代、种群、交叉、变异和精英保留",
+    setup:evolutionProbe + "\n_ga_issue = _diagnose_ga(" + (id === "15-4" ? "True" : "False") + ")",
+    code:"not _ga_issue", feedback:"_ga_issue"});
+}
 
 const PLAYGROUND_DEFAULT = `# 自由练习场：随便写，随便跑
 # 试试把下面改成你想算的东西
@@ -5153,7 +5352,7 @@ function snapshot(){
     p2: 3,
     layout: 39,
     codeRev: 2,
-    lessonEdition: 2,
+    lessonEdition: 3,
     idx: state.idx,
     idxId: LESSONS[state.idx] ? LESSONS[state.idx].id : null,
     editorTab: state.editorTab,
@@ -5264,10 +5463,29 @@ function applySnapshot(s){
       delete state.code[k];
     }
   }
+  if ((s.lessonEdition || 0) < 3){
+    // 仅清除与旧版默认内容逐字相同的缓存。学生自己的草稿和勾选保留。
+    const previousCode = id => LESSONS.find(l => l.id === id).task.starter;
+    const changed = {
+      "9-2:exercise":previousCode("9-2").split("\n\ndef first_line(")[0],
+      "15-1:exercise":previousCode("15-1").replace("\nn_machines = 2\npop =", "\npop =")
+    };
+    for (const [key, text] of Object.entries(changed)){
+      if (state.code[key] === text) delete state.code[key];
+    }
+    for (const id of ["15-1","15-4"]){
+      const l = LESSONS.find(l => l.id === id);
+      for (const [tab, code] of [["example", l.example], ["exercise", l.task.starter]]){
+        const key = id + ":" + tab;
+        const old = code.replace("# 本次为整条机器层选最快的机器", "# 一半个体：每道工序选加工时间最短的机器");
+        if (state.code[key] === old) delete state.code[key];
+      }
+    }
+  }
   if (!s.lessonEdition){
     // 早期快照会把浏览过的示例和骨架一并缓存。只更新全文一致的旧默认值。
     const old = (key, previous) => {
-      if (state.code[key] === previous) delete state.code[key];
+      if (state.code[key] === previous.replace("# 本次为整条机器层选最快的机器", "# 一半个体：每道工序选加工时间最短的机器")) delete state.code[key];
     };
     const example = id => LESSONS.find(l => l.id === id).example;
     const starter = id => LESSONS.find(l => l.id === id).task.starter;
@@ -5457,6 +5675,12 @@ function renderLesson(){
   $("lessonTitle").textContent = les.title;
   $("lessonGoal").innerHTML = "<b>目标：</b>" + les.goal;
   $("lessonBody").innerHTML = les.body;
+  for (const table of $("lessonBody").querySelectorAll("table")){
+    const wrap = document.createElement("div");
+    wrap.className = "lessonTable";
+    table.replaceWith(wrap);
+    wrap.appendChild(table);
+  }
   initStepDemo();
   $("taskPrompt").innerHTML = les.task.prompt;
   $("quizDone").className = "doneTag" + (state.doneQuiz.has(les.id) ? " show" : "");
@@ -5962,6 +6186,7 @@ function makeRunner() {
                 pass = runTrial(code, test);
               } else if (test.code) {
                 pass = !!evalInNs(test.code);
+                if (!pass && test.feedback) note = "（" + evalInNs(test.feedback) + "）";
               } else if (test.stdout) {
                 pass = stdout.indexOf(test.stdout) !== -1;
               } else if (test.stdoutFrom) {
