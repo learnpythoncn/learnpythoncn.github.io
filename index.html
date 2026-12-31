@@ -281,22 +281,28 @@
   .editorBtns:has(#stopBtn:not([hidden])) #runBtn{display:none}
   .quality{font:14px/1.6 sans-serif;color:var(--muted);margin-top:8px}
   .codeWrap{position:relative;margin:8px 16px 0;background:var(--code-bg);border-radius:14px;overflow:hidden;--gutter:42px}
-  .codeWrap pre,.codeWrap textarea,.lineNums{
+  .codeWrap pre,.codeWrap textarea{
     margin:0;padding:14px 10px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    font-size:15px;line-height:25px;white-space:pre;tab-size:4;font-variant-ligatures:none;
+    font-size:15px;line-height:25px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;font-variant-ligatures:none;
+    scrollbar-gutter:stable;
   }
-  .codeWrap pre{position:absolute;top:0;left:var(--gutter);color:var(--code-ink);pointer-events:none;overflow:hidden}
+  .codeWrap pre{position:absolute;top:0;left:0;padding-left:0;color:var(--code-ink);pointer-events:none;overflow:hidden;overflow-anchor:none}
+  /* 行号跟随源码行。折行不增加行号，空行也占一行。 */
+  .codeLine{display:block;position:relative;padding-left:calc(var(--gutter) + 10px)}
+  .codeLine:empty::after{content:" "}
+  .codeLine::before{
+    content:attr(data-line);position:absolute;top:0;left:0;box-sizing:border-box;width:var(--gutter);
+    padding-right:8px;text-align:right;white-space:pre;color:#96abc2;
+  }
+  .codeWrap::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--gutter);box-sizing:border-box;border-right:1px solid rgba(255,255,255,.1)}
+  .codeWrap .tok-k,.codeWrap .tok-c{font-weight:inherit;font-style:normal}
   .codeWrap textarea{
     position:relative;display:block;margin-left:var(--gutter);width:calc(100% - var(--gutter));
     height:340px;resize:vertical;border:0;outline:0;overflow:auto;
     background:transparent;color:transparent;caret-color:#ffd343;
   }
   .codeWrap textarea::selection{background:rgba(94,163,221,.35)}
-  .lineNums{
-    position:absolute;left:0;top:0;width:var(--gutter);padding-inline:0;text-align:right;color:#96abc2;
-    border-right:1px solid rgba(255,255,255,.1);pointer-events:none;overflow:hidden;
-  }
-  .lineNums span{display:block;padding-right:7px}
+  .codeLine.blank::before{color:inherit}
   .codeWrap .blank{background:rgba(255,211,67,.11);color:#ffdc80}
   .codeWrap .blank.current{background:rgba(255,211,67,.22);box-shadow:inset 3px 0 #ffd343}
   .blank .tok-c{color:#ffe4a3;font-style:normal}
@@ -314,7 +320,7 @@
     .editorTools .btn{padding:5px;font-size:13px;min-height:38px}
     .codeWrap{margin-inline:10px;--gutter:42px}
     .codeWrap textarea{height:clamp(230px,36dvh,360px)}
-    .codeWrap pre,.codeWrap textarea,.lineNums{font-size:16px;line-height:26px}
+    .codeWrap pre,.codeWrap textarea{font-size:16px;line-height:26px}
     #symbolBar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px 2px;overscroll-behavior-x:contain}
     .symbolBar button{flex:none;white-space:nowrap}
     .editorCard .editorBtns{padding:10px;gap:6px}
@@ -485,9 +491,8 @@
             <button class="btn" id="fullBtn" aria-pressed="false">全屏</button>
           </div>
           <div class="codeWrap">
-            <div class="lineNums" id="lineNums" aria-hidden="true"></div>
             <pre id="highlight" aria-hidden="true"></pre>
-            <textarea id="editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+            <textarea id="editor" wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
               aria-label="Python 代码编辑器"></textarea>
           </div>
           <div class="symbolBar" id="symbolBar" aria-label="常用符号快捷键"></div>
@@ -5547,7 +5552,7 @@ function loadState(){
 }
 
 const $ = id => document.getElementById(id);
-const editor = $("editor"), highlight = $("highlight"), lineNums = $("lineNums"), output = $("output");
+const editor = $("editor"), highlight = $("highlight"), output = $("output");
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 /* 小测题干/选项/讲解是纯文本：先转义，再把数学符号换成公式排版，代码片段原样保留 */
@@ -5807,7 +5812,7 @@ function highlightCode(code){
     }
     else out += esc(m[5]);
   }
-  return out + "\n";
+  return out;
 }
 let blanks = [], blankIndex = 0;
 function refreshEditor(locate = false){
@@ -5826,11 +5831,10 @@ function refreshEditor(locate = false){
   }
   blankIndex = locate ? 0 : Math.max(0, Math.min(blankIndex, blanks.length - 1));
   const marked = new Set(blanks);
-  const style = i => marked.has(i) ? (blanks[blankIndex] === i ? "blank current" : "blank") : "";
-  const markup = highlightCode(editor.value).split("\n");
-  highlight.innerHTML = lines.map((_, i) => marked.has(i) ?
-    '<span class="' + style(i) + '">' + markup[i] + '</span>' : markup[i]).join("\n") + "\n";
-  lineNums.innerHTML = lines.map((_, i) => '<span class="' + style(i) + '">' + (i+1) + '</span>').join("");
+  highlight.innerHTML = highlightCode(editor.value).split("\n").map((html, i) => {
+    const style = marked.has(i) ? (blanks[blankIndex] === i ? " blank current" : " blank") : "";
+    return '<span class="codeLine' + style + '" data-line="' + (i+1) + '">' + html + '</span>';
+  }).join("");
   $("blankCount").textContent = blanks.length ? (blankIndex+1) + " / " + blanks.length : "";
   $("prevBlank").hidden = $("nextBlank").hidden = !blanks.length;
   $("prevBlank").disabled = blankIndex === 0;
@@ -5841,15 +5845,16 @@ function refreshEditor(locate = false){
     editor.setSelectionRange(0, 0);
     if (blanks.length) requestAnimationFrame(positionBlank);
   }
-  syncScroll();
+  layoutEditor();
 }
 function positionBlank(){
   if (!editor.clientHeight || !blanks.length) return;
+  layoutEditor();
   const i = blanks[blankIndex], lines = editor.value.split("\n");
   const lineStart = lines.slice(0,i).reduce((n,line) => n + line.length + 1, 0);
   const pos = lineStart + lines[i].search(/\S/);
   editor.setSelectionRange(pos, pos);
-  editor.scrollTop = Math.max(0, (i - 2) * parseFloat(getComputedStyle(editor).lineHeight));
+  editor.scrollTop = Math.max(0, highlight.children[i].offsetTop - 2 * parseFloat(getComputedStyle(editor).lineHeight));
   editor.scrollLeft = 0;
   syncScroll();
 }
@@ -5865,7 +5870,7 @@ function fullscreen(on){
   $("fullBtn").textContent = on ? "退出全屏" : "全屏";
   $("fullBtn").setAttribute("aria-pressed", String(on));
   $("editorCol").scrollTop = 0;
-  syncScroll();
+  layoutEditor(true);
   if (!on && matchMedia("(max-width:1020px)").matches)
     $("editorCol").scrollIntoView({block:"start", behavior:"instant"});
 }
@@ -5873,13 +5878,29 @@ $("fullBtn").onclick = () => fullscreen(!document.body.classList.contains("fullE
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && document.body.classList.contains("fullEditor")) fullscreen(false);
 });
-function syncScroll(){
-  highlight.style.width = editor.clientWidth + "px";
-  highlight.style.height = lineNums.style.height = editor.clientHeight + "px";
-  highlight.scrollTop = lineNums.scrollTop = editor.scrollTop;
-  highlight.scrollLeft = editor.scrollLeft;
+function layoutEditor(keepPlace = false){
+  if (!editor.clientWidth) return;
+  // 两层由浏览器预留相同的滚动条宽度，避免缩放时取整导致折行错位。
+  const scrollbar = CSS.supports("scrollbar-gutter:stable") ? 0 : editor.offsetWidth - editor.clientWidth;
+  const width = editor.parentElement.getBoundingClientRect().width - scrollbar;
+  let anchor, gap;
+  if (keepPlace && highlight.scrollTop && highlight.style.width !== width + "px"){
+    // 全屏或拖动窗口时，尽量让正在看的源码行留在原处。
+    const top = highlight.scrollTop;
+    anchor = highlight.querySelector(".current");
+    if (!anchor || anchor.offsetTop < top || anchor.offsetTop >= top + highlight.clientHeight)
+      anchor = Array.from(highlight.children).find(row => row.offsetTop + row.offsetHeight > top);
+    if (anchor) gap = Math.min(anchor.offsetTop - top, editor.clientHeight / 2);
+  }
+  highlight.style.width = width + "px";
+  highlight.style.height = editor.clientHeight + "px";
+  if (anchor) editor.scrollTop = anchor.offsetTop - Math.max(gap, 1 - anchor.offsetHeight);
+  syncScroll();
 }
-new ResizeObserver(syncScroll).observe(editor);
+function syncScroll(){
+  highlight.scrollTop = editor.scrollTop;
+}
+new ResizeObserver(() => layoutEditor(true)).observe(editor);
 editor.addEventListener("input", () => {
   state.code[codeKey(state.editorTab)] = editor.value;
   refreshEditor();
